@@ -15,7 +15,7 @@ if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
 // it into another scope), so its top-level variables aren't real globals.
 // phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound
 
-$option_keys = [
+$option_keys = array(
 	'kjmhcg_enabled',
 	'kjmhcg_frontend_url',
 	'kjmhcg_noindex',
@@ -34,8 +34,9 @@ $option_keys = [
 	'kjmhcg_home_category',
 	'kjmhcg_menu_items',
 	'kjmhcg_homepage_sections',
+	'kjmhcg_site_theme',
 	'kjmhcg_webhooks',
-];
+);
 
 foreach ( $option_keys as $key ) {
 	delete_option( $key );
@@ -45,7 +46,7 @@ foreach ( $option_keys as $key ) {
 // (HeadlessWP → "headlesswp_", Headless Bridge → "headlessbridge_"), since the
 // rename migration copies rather than deletes them. Keys share the same
 // suffixes as the current "kjmhcg_" options.
-foreach ( [ 'headlesswp_', 'headlessbridge_' ] as $legacy_prefix ) {
+foreach ( array( 'headlesswp_', 'headlessbridge_' ) as $legacy_prefix ) {
 	foreach ( $option_keys as $key ) {
 		delete_option( $legacy_prefix . substr( $key, strlen( 'kjmhcg_' ) ) );
 	}

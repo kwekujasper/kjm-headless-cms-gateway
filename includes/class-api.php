@@ -18,46 +18,54 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 class Api {
 
+	/**
+	 * Constructor.
+	 *
+	 * @param \Settings $settings Plugin settings accessor.
+	 */
 	public function __construct( private Settings $settings ) {}
 
+	/**
+	 * Register WordPress hooks.
+	 */
 	public function register_hooks(): void {
 		if ( ! $this->settings->is_headless() ) {
 			return;
 		}
 
 		if ( $this->settings->is_enabled( 'kjmhcg_disable_rss' ) ) {
-			add_action( 'do_feed',        [ $this, 'disable_feed' ], 1 );
-			add_action( 'do_feed_rdf',    [ $this, 'disable_feed' ], 1 );
-			add_action( 'do_feed_rss',    [ $this, 'disable_feed' ], 1 );
-			add_action( 'do_feed_rss2',   [ $this, 'disable_feed' ], 1 );
-			add_action( 'do_feed_atom',   [ $this, 'disable_feed' ], 1 );
-			add_action( 'do_feed_rss2_comments', [ $this, 'disable_feed' ], 1 );
-			add_action( 'do_feed_atom_comments', [ $this, 'disable_feed' ], 1 );
+			add_action( 'do_feed', array( $this, 'disable_feed' ), 1 );
+			add_action( 'do_feed_rdf', array( $this, 'disable_feed' ), 1 );
+			add_action( 'do_feed_rss', array( $this, 'disable_feed' ), 1 );
+			add_action( 'do_feed_rss2', array( $this, 'disable_feed' ), 1 );
+			add_action( 'do_feed_atom', array( $this, 'disable_feed' ), 1 );
+			add_action( 'do_feed_rss2_comments', array( $this, 'disable_feed' ), 1 );
+			add_action( 'do_feed_atom_comments', array( $this, 'disable_feed' ), 1 );
 			remove_action( 'wp_head', 'feed_links', 2 );
 			remove_action( 'wp_head', 'feed_links_extra', 3 );
 		}
 
 		if ( $this->settings->is_enabled( 'kjmhcg_disable_search' ) ) {
-			add_action( 'parse_query', [ $this, 'disable_search' ] );
+			add_action( 'parse_query', array( $this, 'disable_search' ) );
 			add_filter( 'get_search_form', '__return_empty_string' );
 		}
 
 		if ( $this->settings->is_enabled( 'kjmhcg_disable_comments' ) ) {
-			add_filter( 'comments_open',          '__return_false', 20 );
-			add_filter( 'pings_open',             '__return_false', 20 );
-			add_filter( 'comments_array',         '__return_empty_array', 10 );
-			add_action( 'admin_menu',             [ $this, 'remove_comments_menu' ] );
-			add_action( 'init',                   [ $this, 'disable_comments_post_types' ] );
-			add_action( 'admin_init',             [ $this, 'redirect_comments_admin' ] );
+			add_filter( 'comments_open', '__return_false', 20 );
+			add_filter( 'pings_open', '__return_false', 20 );
+			add_filter( 'comments_array', '__return_empty_array', 10 );
+			add_action( 'admin_menu', array( $this, 'remove_comments_menu' ) );
+			add_action( 'init', array( $this, 'disable_comments_post_types' ) );
+			add_action( 'admin_init', array( $this, 'redirect_comments_admin' ) );
 			remove_action( 'wp_head', 'wp_generator' );
 		}
 
 		if ( $this->settings->is_enabled( 'kjmhcg_disable_author_archives' ) ) {
-			add_action( 'template_redirect', [ $this, 'disable_author_archive' ], 2 );
+			add_action( 'template_redirect', array( $this, 'disable_author_archive' ), 2 );
 		}
 
 		if ( $this->settings->is_enabled( 'kjmhcg_disable_date_archives' ) ) {
-			add_action( 'template_redirect', [ $this, 'disable_date_archive' ], 2 );
+			add_action( 'template_redirect', array( $this, 'disable_date_archive' ), 2 );
 		}
 	}
 
@@ -68,14 +76,14 @@ class Api {
 		wp_die(
 			esc_html__( 'Feed not available. Please visit our website.', 'kjm-headless-cms-gateway' ),
 			esc_html__( 'Feed Disabled', 'kjm-headless-cms-gateway' ),
-			[ 'response' => 403 ]
+			array( 'response' => 403 )
 		);
 	}
 
 	/**
 	 * Return 404 on frontend search requests.
 	 *
-	 * @param \WP_Query $query
+	 * @param \WP_Query $query Query.
 	 */
 	public function disable_search( \WP_Query $query ): void {
 		if ( $query->is_search() && ! is_admin() ) {

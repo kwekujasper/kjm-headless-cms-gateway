@@ -70,4 +70,31 @@ class Test_Settings extends WP_UnitTestCase {
 		update_option( 'kjmhcg_disable_rss', '1' );
 		$this->assertTrue( $this->settings->is_enabled( 'kjmhcg_disable_rss' ) );
 	}
+
+	public function test_checkbox_sanitizer_only_returns_0_or_1(): void {
+		$this->assertSame( '1', $this->settings->sanitize_checkbox( '1' ) );
+		$this->assertSame( '0', $this->settings->sanitize_checkbox( null ) );
+		$this->assertSame( '0', $this->settings->sanitize_checkbox( '<script>' ) );
+	}
+
+	public function test_path_prefix_is_slugified_per_segment(): void {
+		$this->assertSame( 'news/post-items', $this->settings->sanitize_path_prefix( '/News/Post Items/' ) );
+	}
+
+	public function test_frontend_url_rejects_non_http_schemes(): void {
+		$this->assertSame( '', $this->settings->sanitize_frontend_url( 'javascript:alert(1)' ) );
+		$this->assertSame( 'https://example.com', $this->settings->sanitize_frontend_url( 'https://example.com/' ) );
+	}
+
+	public function test_site_theme_must_be_a_known_key(): void {
+		$this->assertSame( 'editorial', $this->settings->sanitize_site_theme( 'editorial' ) );
+		$this->assertSame( '', $this->settings->sanitize_site_theme( 'not-a-theme' ) );
+	}
+
+	public function test_import_values_use_per_option_sanitizers(): void {
+		$this->assertSame( 'https://example.com', $this->settings->sanitize_value( 'kjmhcg_frontend_url', 'https://example.com/' ) );
+		$this->assertSame( '0', $this->settings->sanitize_value( 'kjmhcg_enabled', 'yes please' ) );
+		$this->assertNull( $this->settings->sanitize_value( 'kjmhcg_enabled', array( '1' ) ) );
+		$this->assertNull( $this->settings->sanitize_value( 'not_a_plugin_option', '1' ) );
+	}
 }

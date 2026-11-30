@@ -18,36 +18,79 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 class Plugin {
 
-	/** @var Plugin|null */
+	/**
+	 * Singleton instance.
+	 *
+	 * @var Plugin|null
+	 */
 	private static ?Plugin $instance = null;
 
-	/** @var Settings */
+	/**
+	 * Settings service.
+	 *
+	 * @var Settings
+	 */
 	private Settings $settings;
 
-	/** @var Admin */
+	/**
+	 * Admin service.
+	 *
+	 * @var Admin
+	 */
 	private Admin $admin;
 
-	/** @var Redirects */
+	/**
+	 * Redirects service.
+	 *
+	 * @var Redirects
+	 */
 	private Redirects $redirects;
 
-	/** @var Api */
+	/**
+	 * Api service.
+	 *
+	 * @var Api
+	 */
 	private Api $api;
 
-	/** @var Security */
+	/**
+	 * Security service.
+	 *
+	 * @var Security
+	 */
 	private Security $security;
 
-	/** @var Cors */
+	/**
+	 * Cors service.
+	 *
+	 * @var Cors
+	 */
 	private Cors $cors;
 
-	/** @var Health */
+	/**
+	 * Health service.
+	 *
+	 * @var Health
+	 */
 	private Health $health;
 
-	/** @var Graphql */
+	/**
+	 * Graphql service.
+	 *
+	 * @var Graphql
+	 */
 	private Graphql $graphql;
 
-	/** @var Webhooks */
+	/**
+	 * Webhooks service.
+	 *
+	 * @var Webhooks
+	 */
 	private Webhooks $webhooks;
 
+	/**
+	 * Constructor.
+	 */
 	private function __construct() {}
 
 	/**

@@ -38,16 +38,30 @@ class Activator {
 	 * legacy prefixes hold a value, the newer "headlessbridge_" one wins.
 	 */
 	private static function migrate_legacy_options(): void {
-		$suffixes = [
-			'enabled', 'frontend_url', 'noindex', 'preserve_slugs', 'post_path_prefix',
-			'disable_rss', 'disable_search', 'disable_comments', 'disable_author_archives',
-			'disable_date_archives', 'allowed_origins', 'maintenance_mode', 'xmlrpc_enabled',
-			'robots_txt', 'image_strategy', 'home_category', 'menu_items', 'homepage_sections',
+		$suffixes = array(
+			'enabled',
+			'frontend_url',
+			'noindex',
+			'preserve_slugs',
+			'post_path_prefix',
+			'disable_rss',
+			'disable_search',
+			'disable_comments',
+			'disable_author_archives',
+			'disable_date_archives',
+			'allowed_origins',
+			'maintenance_mode',
+			'xmlrpc_enabled',
+			'robots_txt',
+			'image_strategy',
+			'home_category',
+			'menu_items',
+			'homepage_sections',
 			'webhooks',
-		];
+		);
 
 		// Ordered oldest → newest; the last non-null value found wins.
-		$legacy_prefixes = [ 'headlesswp_', 'headlessbridge_' ];
+		$legacy_prefixes = array( 'headlesswp_', 'headlessbridge_' );
 
 		foreach ( $suffixes as $suffix ) {
 			$new_key = 'kjmhcg_' . $suffix;
@@ -73,7 +87,7 @@ class Activator {
 	 * Set default plugin options if they don't already exist.
 	 */
 	private static function set_defaults(): void {
-		$defaults = [
+		$defaults = array(
 			'kjmhcg_enabled'                 => '0',
 			'kjmhcg_frontend_url'            => '',
 			'kjmhcg_noindex'                 => '0',
@@ -92,8 +106,9 @@ class Activator {
 			'kjmhcg_home_category'           => '',
 			'kjmhcg_menu_items'              => '',
 			'kjmhcg_homepage_sections'       => '',
-			'kjmhcg_webhooks'                => [],
-		];
+			'kjmhcg_site_theme'              => '',
+			'kjmhcg_webhooks'                => array(),
+		);
 
 		foreach ( $defaults as $key => $value ) {
 			if ( get_option( $key ) === false ) {
