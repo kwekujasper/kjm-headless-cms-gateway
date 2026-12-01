@@ -4,7 +4,7 @@ Tags: headless, rest-api, graphql, cors, redirect
 Requires at least: 6.5
 Tested up to: 7.0
 Requires PHP: 8.1
-Stable tag: 1.6.0
+Stable tag: 1.7.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -101,9 +101,13 @@ The "Image Optimization" setting only tells your frontend which image strategy t
 
 == Changelog ==
 
+= 1.7.0 =
+* 11 more frontend designs in the style of big news networks and agencies: Broadcast, Network, Bulletin, Metro, Continent, Wire, Capital, Headline, Night Desk, Global and Dispatch (38 designs in total). Each has a preview picture.
+* Custom accent colour: pick any colour with the colour picker (the rainbow circle); the frontend builds lighter and darker shades from it. `generalSettings.siteAccent` returns the "#rrggbb" value when it is selected.
+* Fix: a lone `*` in Allowed CORS origins is kept when saving, so the allow-all mode works again.
+
 = 1.6.0 =
-* 30 more frontend designs in the Site design picker (38 in total), covering world-news portals, news networks, newspapers, journals, blogs and niche sites: Spotlight, Blogger, Mosaic, Midnight, Sports, Business, Wellness, World News, The Daily, Pulse, Journal, Chronicle, Essay, Travel, Food & Recipes, Entertainment, Gaming, Faith, Education, Broadcast, Network, Bulletin, Metro, Continent, Wire, Capital, Headline, Night Desk, Global and Dispatch. Each has a preview picture.
-* Custom accent colour: pick any colour with the colour picker; the frontend builds lighter and darker shades from it.
+* 19 more frontend designs in the Site design picker (27 in total), covering world-news portals, newspapers, journals, blogs and niche sites: Spotlight, Blogger, Mosaic, Midnight, Sports, Business, Wellness, World News, The Daily, Pulse, Journal, Chronicle, Essay, Travel, Food & Recipes, Entertainment, Gaming, Faith and Education. Each has a preview picture.
 * New **Accent colour** option: recolour any design's links, buttons and highlights from 16 colours without changing its layout. Exposed over GraphQL as `generalSettings.siteAccent`.
 * New **Light or dark** option: choose whether the site first opens in light mode, dark mode or the reader's device setting. Exposed as `generalSettings.siteColorMode`.
 * Changing the accent colour or colour mode fires the "Site Settings Updated" webhook, so the frontend refreshes immediately.
@@ -186,8 +190,11 @@ The "Image Optimization" setting only tells your frontend which image strategy t
 
 == Upgrade Notice ==
 
+= 1.7.0 =
+Adds 11 news-network designs (38 in total) and a custom accent colour picker. Nothing needs reconfiguring.
+
 = 1.6.0 =
-Adds 30 more frontend designs, plus accent colour (including a custom colour picker) and light/dark options. Nothing needs reconfiguring.
+Adds 19 more frontend designs, plus accent colour and light/dark options. Nothing needs reconfiguring.
 
 = 1.5.0 =
 Adds a Site design picker and stricter validation for every setting and for settings import. No settings need to be reconfigured.
