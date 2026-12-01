@@ -1291,6 +1291,28 @@ body.settings_page_kjm-headless-cms-gateway {
 	outline-offset: 1px;
 }
 
+.kjmhcg-swatch--custom .kjmhcg-swatch__dot {
+	background: conic-gradient(#ef4444, #f59e0b, #84cc16, #10b981, #06b6d4, #3b82f6, #8b5cf6, #ec4899, #ef4444);
+}
+.kjmhcg-custom-accent {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 10px;
+	margin: 12px 0 4px;
+}
+.kjmhcg-custom-accent label {
+	font-weight: 600;
+}
+.kjmhcg-custom-accent input[type="color"] {
+	width: 48px;
+	height: 32px;
+	padding: 2px;
+	border: 1px solid #d0d5dd;
+	border-radius: 8px;
+	background: #fff;
+	cursor: pointer;
+}
 .kjmhcg-swatch--blue { --kjm-swatch: #2563eb; }
 .kjmhcg-swatch--indigo { --kjm-swatch: #4f46e5; }
 .kjmhcg-swatch--violet { --kjm-swatch: #7c3aed; }

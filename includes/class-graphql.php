@@ -106,7 +106,7 @@ class Graphql {
 			'siteAccent',
 			array(
 				'type'        => 'String',
-				'description' => __( 'Accent colour chosen in the Content tab (a Tailwind palette name such as "rose"), or empty for the design default.', 'kjm-headless-cms-gateway' ),
+				'description' => __( 'Accent colour chosen in the Content tab: a Tailwind palette name such as "rose", a "#rrggbb" custom colour, or empty for the design default.', 'kjm-headless-cms-gateway' ),
 				'resolve'     => fn() => $this->settings->site_accent(),
 			)
 		);

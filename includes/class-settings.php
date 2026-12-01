@@ -236,6 +236,11 @@ class Settings {
 				'sanitize' => array( $this, 'sanitize_site_accent' ),
 				'default'  => '',
 			),
+			'kjmhcg_site_accent_custom'      => array(
+				'group'    => 'kjmhcg_content',
+				'sanitize' => array( $this, 'sanitize_site_accent_custom' ),
+				'default'  => '',
+			),
 			'kjmhcg_site_color_mode'         => array(
 				'group'    => 'kjmhcg_content',
 				'sanitize' => array( $this, 'sanitize_site_color_mode' ),
@@ -354,6 +359,10 @@ class Settings {
 			'continent'      => __( 'Continent — regional news portal, amber', 'kjm-headless-cms-gateway' ),
 			'wire'           => __( 'Wire — news-agency feed, lightest', 'kjm-headless-cms-gateway' ),
 			'capital'        => __( 'Capital — politics and finance wire', 'kjm-headless-cms-gateway' ),
+			'headline'       => __( 'Headline — tabloid-style news, rose', 'kjm-headless-cms-gateway' ),
+			'nightdesk'      => __( 'Night Desk — dark news channel', 'kjm-headless-cms-gateway' ),
+			'global'         => __( 'Global — international news, serif', 'kjm-headless-cms-gateway' ),
+			'dispatch'       => __( 'Dispatch — correspondent news feed', 'kjm-headless-cms-gateway' ),
 		);
 
 		/**
@@ -449,10 +458,31 @@ class Settings {
 	}
 
 	/**
-	 * Return the chosen accent colour key, or '' for the design's own.
+	 * Return the chosen accent colour for the frontend: a palette key
+	 * (e.g. "rose"), a "#rrggbb" hex when "Custom" is picked, or '' for the
+	 * design's own colour.
 	 */
 	public function site_accent(): string {
+		$key = $this->sanitize_site_accent( (string) $this->get( 'kjmhcg_site_accent', '' ) );
+		if ( 'custom' === $key ) {
+			return $this->site_accent_custom();
+		}
+		return $key;
+	}
+
+	/**
+	 * Return the accent key exactly as saved (including "custom"), for the
+	 * settings screen.
+	 */
+	public function site_accent_choice(): string {
 		return $this->sanitize_site_accent( (string) $this->get( 'kjmhcg_site_accent', '' ) );
+	}
+
+	/**
+	 * Return the custom accent colour as "#rrggbb", or '' when unset.
+	 */
+	public function site_accent_custom(): string {
+		return $this->sanitize_site_accent_custom( (string) $this->get( 'kjmhcg_site_accent_custom', '' ) );
 	}
 
 	/**
@@ -463,14 +493,31 @@ class Settings {
 	}
 
 	/**
-	 * Sanitize the accent colour to a known key ('' = design default).
+	 * Sanitize the accent colour to a known key, "custom", or '' (design default).
 	 *
 	 * @param string|null $value Raw value.
 	 * @return string
 	 */
 	public function sanitize_site_accent( ?string $value ): string {
 		$value = sanitize_key( (string) $value );
+		if ( 'custom' === $value ) {
+			return $value;
+		}
 		return array_key_exists( $value, $this->site_accents() ) ? $value : '';
+	}
+
+	/**
+	 * Sanitize the custom accent colour to a 6-digit "#rrggbb" hex, or ''.
+	 *
+	 * @param string|null $value Raw value from the colour picker.
+	 * @return string
+	 */
+	public function sanitize_site_accent_custom( ?string $value ): string {
+		$hex = sanitize_hex_color( trim( (string) $value ) );
+		if ( ! is_string( $hex ) || 7 !== strlen( $hex ) ) {
+			return '';
+		}
+		return strtolower( $hex );
 	}
 
 	/**

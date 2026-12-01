@@ -359,7 +359,7 @@ $kjmhcg_tab_icons = array(
 				<tr>
 					<th scope="row"><?php esc_html_e( 'Accent colour', 'kjm-headless-cms-gateway' ); ?></th>
 					<td>
-						<?php $kjmhcg_current_accent = $settings->site_accent(); ?>
+						<?php $kjmhcg_current_accent = $settings->site_accent_choice(); ?>
 						<fieldset class="kjmhcg-swatches">
 							<legend class="screen-reader-text"><?php esc_html_e( 'Accent colour', 'kjm-headless-cms-gateway' ); ?></legend>
 							<label class="kjmhcg-swatch kjmhcg-swatch--default" title="<?php esc_attr_e( 'Design default', 'kjm-headless-cms-gateway' ); ?>">
@@ -374,7 +374,17 @@ $kjmhcg_tab_icons = array(
 									<span class="screen-reader-text"><?php echo esc_html( $kjmhcg_accent['label'] ); ?></span>
 								</label>
 							<?php endforeach; ?>
+							<label class="kjmhcg-swatch kjmhcg-swatch--custom" title="<?php esc_attr_e( 'Custom colour', 'kjm-headless-cms-gateway' ); ?>">
+								<input type="radio" name="kjmhcg_site_accent" value="custom" <?php checked( $kjmhcg_current_accent, 'custom' ); ?> />
+								<span class="kjmhcg-swatch__dot" aria-hidden="true"></span>
+								<span class="screen-reader-text"><?php esc_html_e( 'Custom colour', 'kjm-headless-cms-gateway' ); ?></span>
+							</label>
 						</fieldset>
+						<p class="kjmhcg-custom-accent">
+							<label for="kjmhcg_site_accent_custom"><?php esc_html_e( 'Custom colour', 'kjm-headless-cms-gateway' ); ?></label>
+							<input type="color" id="kjmhcg_site_accent_custom" name="kjmhcg_site_accent_custom" value="<?php echo esc_attr( $settings->site_accent_custom() ? $settings->site_accent_custom() : '#2563eb' ); ?>" />
+							<span class="description"><?php esc_html_e( 'Used when the rainbow circle is selected. Pick your brand colour; the frontend builds lighter and darker shades from it.', 'kjm-headless-cms-gateway' ); ?></span>
+						</p>
 						<p class="description"><?php esc_html_e( 'Recolours links, buttons and highlights of any design without changing its layout. The striped circle keeps the design\'s own colour.', 'kjm-headless-cms-gateway' ); ?></p>
 					</td>
 				</tr>
