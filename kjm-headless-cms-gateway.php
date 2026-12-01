@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       KJM Headless CMS Gateway
  * Description:       Transform WordPress into a secure, configurable headless CMS for any modern frontend framework (Next.js, Nuxt, Astro, SvelteKit, and more).
- * Version:           1.5.0
+ * Version:           1.7.0
  * Requires at least: 6.5
  * Requires PHP:      8.1
  * Author:            Kweku Jasper Media
@@ -19,7 +19,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'KJMHCG_VERSION', '1.5.0' );
+define( 'KJMHCG_VERSION', '1.7.0' );
 define( 'KJMHCG_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'KJMHCG_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
 define( 'KJMHCG_PLUGIN_FILE', __FILE__ );

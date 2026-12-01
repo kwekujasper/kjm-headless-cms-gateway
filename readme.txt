@@ -4,7 +4,7 @@ Tags: headless, rest-api, graphql, cors, redirect
 Requires at least: 6.5
 Tested up to: 7.0
 Requires PHP: 8.1
-Stable tag: 1.5.0
+Stable tag: 1.7.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -21,7 +21,7 @@ Transform WordPress into a secure, configurable headless CMS for any modern fron
 * **SEO Protection** — `X-Robots-Tag: noindex, nofollow` header + optional robots.txt override
 * **CORS Management** — Configure allowed origins with fine-grained `Access-Control-*` headers
 * **Frontend Content Mapping** — A no-code "Content" tab that maps your WordPress categories to frontend slots: which category fills the homepage feed, a drag-ordered navigation menu of categories and custom links, and which categories appear as their own homepage sections. Exposed over GraphQL (`generalSettings.homeCategory`, `menuItems`, `homepageSections`) so you change categories in WordPress and the frontend follows — no code edits or redeploy needed
-* **Site Design Picker** — Choose your frontend's design from the Content tab (exposed over GraphQL as `generalSettings.siteTheme`). Frontends that support switchable designs pick it up on their next content refresh — no redeploy. The designs and their preview pictures can be changed with the `kjmhcg_site_themes` and `kjmhcg_site_theme_previews` filters
+* **Site Design Picker** — Choose from 38 frontend designs in the Content tab, with preview pictures, plus an accent colour (16 presets or any custom colour) and a light/dark default (exposed over GraphQL as `generalSettings.siteTheme`, `siteAccent` and `siteColorMode`). Frontends that support switchable designs pick it up on their next content refresh — no redeploy. The designs and their preview pictures can be changed with the `kjmhcg_site_themes` and `kjmhcg_site_theme_previews` filters
 * **Feature Toggles** — Disable RSS, search, comments, author archives, date archives
 * **Maintenance Mode** — Show a branded maintenance page when the frontend is unavailable
 * **Health Checker** — Dashboard widget that verifies REST API, GraphQL, frontend reachability, and CORS configuration
@@ -101,6 +101,18 @@ The "Image Optimization" setting only tells your frontend which image strategy t
 
 == Changelog ==
 
+= 1.7.0 =
+* 11 more frontend designs in the style of big news networks and agencies: Broadcast, Network, Bulletin, Metro, Continent, Wire, Capital, Headline, Night Desk, Global and Dispatch (38 designs in total). Each has a preview picture.
+* Custom accent colour: pick any colour with the colour picker (the rainbow circle); the frontend builds lighter and darker shades from it. `generalSettings.siteAccent` returns the "#rrggbb" value when it is selected.
+* Fix: a lone `*` in Allowed CORS origins is kept when saving, so the allow-all mode works again.
+
+= 1.6.0 =
+* 19 more frontend designs in the Site design picker (27 in total), covering world-news portals, newspapers, journals, blogs and niche sites: Spotlight, Blogger, Mosaic, Midnight, Sports, Business, Wellness, World News, The Daily, Pulse, Journal, Chronicle, Essay, Travel, Food & Recipes, Entertainment, Gaming, Faith and Education. Each has a preview picture.
+* New **Accent colour** option: recolour any design's links, buttons and highlights from 16 colours without changing its layout. Exposed over GraphQL as `generalSettings.siteAccent`.
+* New **Light or dark** option: choose whether the site first opens in light mode, dark mode or the reader's device setting. Exposed as `generalSettings.siteColorMode`.
+* Changing the accent colour or colour mode fires the "Site Settings Updated" webhook, so the frontend refreshes immediately.
+* Example URLs in the settings screens now use example.com.
+
 = 1.5.0 =
 * New **Site design** picker in the Content tab, with a preview picture of each design, exposed over GraphQL as `generalSettings.siteTheme`, with a `kjmhcg_site_themes` filter to customise the list.
 * The "Site Settings Updated" webhook now also fires when this plugin's frontend settings change (site design, content mapping, image strategy, post path prefix), so the frontend refreshes immediately. It fires once per save.
@@ -177,6 +189,12 @@ The "Image Optimization" setting only tells your frontend which image strategy t
 * Translation-ready (POT file included).
 
 == Upgrade Notice ==
+
+= 1.7.0 =
+Adds 11 news-network designs (38 in total) and a custom accent colour picker. Nothing needs reconfiguring.
+
+= 1.6.0 =
+Adds 19 more frontend designs, plus accent colour and light/dark options. Nothing needs reconfiguring.
 
 = 1.5.0 =
 Adds a Site design picker and stricter validation for every setting and for settings import. No settings need to be reconfigured.

@@ -207,8 +207,8 @@ $kjmhcg_tab_icons = array(
 					<td>
 						<input type="url" id="kjmhcg_frontend_url" name="kjmhcg_frontend_url"
 							value="<?php echo esc_attr( $settings->get( 'kjmhcg_frontend_url' ) ); ?>"
-							class="regular-text" placeholder="https://plus233.com" />
-						<p class="description"><?php esc_html_e( 'The URL of your Next.js, Nuxt, Astro, or other frontend. Example: https://plus233.com', 'kjm-headless-cms-gateway' ); ?></p>
+							class="regular-text" placeholder="https://example.com" />
+						<p class="description"><?php esc_html_e( 'The URL of your Next.js, Nuxt, Astro, or other frontend. Example: https://example.com', 'kjm-headless-cms-gateway' ); ?></p>
 					</td>
 				</tr>
 				<tr>
@@ -220,7 +220,7 @@ $kjmhcg_tab_icons = array(
 							<span class="kjmhcg-switch__track" aria-hidden="true"></span>
 							<span class="kjmhcg-switch__text"><?php esc_html_e( 'Append request path to frontend URL on redirect.', 'kjm-headless-cms-gateway' ); ?></span>
 						</label>
-						<p class="description"><?php esc_html_e( 'Example: /my-post on WordPress redirects to plus233.com/my-post', 'kjm-headless-cms-gateway' ); ?></p>
+						<p class="description"><?php esc_html_e( 'Example: /my-post on WordPress redirects to example.com/my-post', 'kjm-headless-cms-gateway' ); ?></p>
 					</td>
 				</tr>
 				<tr>
@@ -354,6 +354,54 @@ $kjmhcg_tab_icons = array(
 								</label>
 							<?php endforeach; ?>
 						</fieldset>
+					</td>
+				</tr>
+				<tr>
+					<th scope="row"><?php esc_html_e( 'Accent colour', 'kjm-headless-cms-gateway' ); ?></th>
+					<td>
+						<?php $kjmhcg_current_accent = $settings->site_accent_choice(); ?>
+						<fieldset class="kjmhcg-swatches">
+							<legend class="screen-reader-text"><?php esc_html_e( 'Accent colour', 'kjm-headless-cms-gateway' ); ?></legend>
+							<label class="kjmhcg-swatch kjmhcg-swatch--default" title="<?php esc_attr_e( 'Design default', 'kjm-headless-cms-gateway' ); ?>">
+								<input type="radio" name="kjmhcg_site_accent" value="" <?php checked( $kjmhcg_current_accent, '' ); ?> />
+								<span class="kjmhcg-swatch__dot" aria-hidden="true"></span>
+								<span class="screen-reader-text"><?php esc_html_e( 'Design default', 'kjm-headless-cms-gateway' ); ?></span>
+							</label>
+							<?php foreach ( $settings->site_accents() as $kjmhcg_accent_key => $kjmhcg_accent ) : ?>
+								<label class="kjmhcg-swatch kjmhcg-swatch--<?php echo esc_attr( $kjmhcg_accent_key ); ?>" title="<?php echo esc_attr( $kjmhcg_accent['label'] ); ?>">
+									<input type="radio" name="kjmhcg_site_accent" value="<?php echo esc_attr( $kjmhcg_accent_key ); ?>" <?php checked( $kjmhcg_current_accent, $kjmhcg_accent_key ); ?> />
+									<span class="kjmhcg-swatch__dot" aria-hidden="true"></span>
+									<span class="screen-reader-text"><?php echo esc_html( $kjmhcg_accent['label'] ); ?></span>
+								</label>
+							<?php endforeach; ?>
+							<label class="kjmhcg-swatch kjmhcg-swatch--custom" title="<?php esc_attr_e( 'Custom colour', 'kjm-headless-cms-gateway' ); ?>">
+								<input type="radio" name="kjmhcg_site_accent" value="custom" <?php checked( $kjmhcg_current_accent, 'custom' ); ?> />
+								<span class="kjmhcg-swatch__dot" aria-hidden="true"></span>
+								<span class="screen-reader-text"><?php esc_html_e( 'Custom colour', 'kjm-headless-cms-gateway' ); ?></span>
+							</label>
+						</fieldset>
+						<p class="kjmhcg-custom-accent">
+							<label for="kjmhcg_site_accent_custom"><?php esc_html_e( 'Custom colour', 'kjm-headless-cms-gateway' ); ?></label>
+							<input type="color" id="kjmhcg_site_accent_custom" name="kjmhcg_site_accent_custom" value="<?php echo esc_attr( $settings->site_accent_custom() ? $settings->site_accent_custom() : '#2563eb' ); ?>" />
+							<span class="description"><?php esc_html_e( 'Used when the rainbow circle is selected. Pick your brand colour; the frontend builds lighter and darker shades from it.', 'kjm-headless-cms-gateway' ); ?></span>
+						</p>
+						<p class="description"><?php esc_html_e( 'Recolours links, buttons and highlights of any design without changing its layout. The striped circle keeps the design\'s own colour.', 'kjm-headless-cms-gateway' ); ?></p>
+					</td>
+				</tr>
+				<tr>
+					<th scope="row"><?php esc_html_e( 'Light or dark', 'kjm-headless-cms-gateway' ); ?></th>
+					<td>
+						<?php $kjmhcg_current_mode = $settings->site_color_mode(); ?>
+						<fieldset class="kjmhcg-segmented">
+							<legend class="screen-reader-text"><?php esc_html_e( 'Default colour mode', 'kjm-headless-cms-gateway' ); ?></legend>
+							<?php foreach ( $settings->site_color_modes() as $kjmhcg_mode_key => $kjmhcg_mode_label ) : ?>
+								<label class="kjmhcg-segmented__item">
+									<input type="radio" name="kjmhcg_site_color_mode" value="<?php echo esc_attr( $kjmhcg_mode_key ); ?>" <?php checked( $kjmhcg_current_mode, $kjmhcg_mode_key ); ?> />
+									<span><?php echo esc_html( $kjmhcg_mode_label ); ?></span>
+								</label>
+							<?php endforeach; ?>
+						</fieldset>
+						<p class="description"><?php esc_html_e( 'How the site first opens for new visitors. Readers can still switch with the sun/moon button, and their choice is remembered.', 'kjm-headless-cms-gateway' ); ?></p>
 					</td>
 				</tr>
 			</table>
@@ -633,7 +681,7 @@ $kjmhcg_tab_icons = array(
 					<td>
 						<textarea id="kjmhcg_allowed_origins" name="kjmhcg_allowed_origins"
 							rows="6" class="large-text code"
-							placeholder="https://plus233.com&#10;https://app.plus233.com"><?php echo esc_textarea( $settings->get( 'kjmhcg_allowed_origins' ) ); ?></textarea>
+							placeholder="https://example.com&#10;https://app.example.com"><?php echo esc_textarea( $settings->get( 'kjmhcg_allowed_origins' ) ); ?></textarea>
 						<p class="description"><?php esc_html_e( 'One URL per line. These domains will receive Access-Control-Allow-Origin headers. Enter * on its own line to allow all origins (not recommended for production).', 'kjm-headless-cms-gateway' ); ?></p>
 					</td>
 				</tr>

@@ -231,6 +231,21 @@ class Settings {
 				'sanitize' => array( $this, 'sanitize_site_theme' ),
 				'default'  => '',
 			),
+			'kjmhcg_site_accent'             => array(
+				'group'    => 'kjmhcg_content',
+				'sanitize' => array( $this, 'sanitize_site_accent' ),
+				'default'  => '',
+			),
+			'kjmhcg_site_accent_custom'      => array(
+				'group'    => 'kjmhcg_content',
+				'sanitize' => array( $this, 'sanitize_site_accent_custom' ),
+				'default'  => '',
+			),
+			'kjmhcg_site_color_mode'         => array(
+				'group'    => 'kjmhcg_content',
+				'sanitize' => array( $this, 'sanitize_site_color_mode' ),
+				'default'  => '',
+			),
 			'kjmhcg_home_category'           => array(
 				'group'    => 'kjmhcg_content',
 				'sanitize' => array( $this, 'sanitize_slug' ),
@@ -318,6 +333,36 @@ class Settings {
 			'grid'           => __( 'Grid — even card grid', 'kjm-headless-cms-gateway' ),
 			'tech'           => __( 'Tech — monospace headlines', 'kjm-headless-cms-gateway' ),
 			'lifestyle'      => __( 'Lifestyle — warm, image-led', 'kjm-headless-cms-gateway' ),
+			'spotlight'      => __( 'Spotlight — giant headline, trending list', 'kjm-headless-cms-gateway' ),
+			'blogger'        => __( 'Blogger — classic blog with sidebar', 'kjm-headless-cms-gateway' ),
+			'mosaic'         => __( 'Mosaic — bento photo tiles', 'kjm-headless-cms-gateway' ),
+			'midnight'       => __( 'Midnight — dark-first mosaic', 'kjm-headless-cms-gateway' ),
+			'sports'         => __( 'Sports — fast news portal, red', 'kjm-headless-cms-gateway' ),
+			'business'       => __( 'Business — sidebar, emerald, serif', 'kjm-headless-cms-gateway' ),
+			'wellness'       => __( 'Wellness — calm spotlight, teal', 'kjm-headless-cms-gateway' ),
+			'world'          => __( 'World News — 3-column front page', 'kjm-headless-cms-gateway' ),
+			'daily'          => __( 'The Daily — classic newspaper', 'kjm-headless-cms-gateway' ),
+			'pulse'          => __( 'Pulse — modern news portal', 'kjm-headless-cms-gateway' ),
+			'journal'        => __( 'Journal — long-form reading', 'kjm-headless-cms-gateway' ),
+			'chronicle'      => __( 'Chronicle — literary magazine', 'kjm-headless-cms-gateway' ),
+			'essay'          => __( 'Essay — personal writing blog', 'kjm-headless-cms-gateway' ),
+			'travel'         => __( 'Travel — big photo tiles', 'kjm-headless-cms-gateway' ),
+			'food'           => __( 'Food & Recipes — overlay cards', 'kjm-headless-cms-gateway' ),
+			'entertainment'  => __( 'Entertainment — bold showbiz', 'kjm-headless-cms-gateway' ),
+			'gaming'         => __( 'Gaming — dark, lime, monospace', 'kjm-headless-cms-gateway' ),
+			'faith'          => __( 'Faith — calm sidebar blog', 'kjm-headless-cms-gateway' ),
+			'education'      => __( 'Education — friendly card grid', 'kjm-headless-cms-gateway' ),
+			'broadcast'      => __( 'Broadcast — 24-hour news network, red', 'kjm-headless-cms-gateway' ),
+			'network'        => __( 'Network — TV-news front page, navy', 'kjm-headless-cms-gateway' ),
+			'bulletin'       => __( 'Bulletin — public-service news, black and red', 'kjm-headless-cms-gateway' ),
+			'metro'          => __( 'Metro — local and city news, green', 'kjm-headless-cms-gateway' ),
+			'continent'      => __( 'Continent — regional news portal, amber', 'kjm-headless-cms-gateway' ),
+			'wire'           => __( 'Wire — news-agency feed, lightest', 'kjm-headless-cms-gateway' ),
+			'capital'        => __( 'Capital — politics and finance wire', 'kjm-headless-cms-gateway' ),
+			'headline'       => __( 'Headline — tabloid-style news, rose', 'kjm-headless-cms-gateway' ),
+			'nightdesk'      => __( 'Night Desk — dark news channel', 'kjm-headless-cms-gateway' ),
+			'global'         => __( 'Global — international news, serif', 'kjm-headless-cms-gateway' ),
+			'dispatch'       => __( 'Dispatch — correspondent news feed', 'kjm-headless-cms-gateway' ),
 		);
 
 		/**
@@ -360,6 +405,130 @@ class Settings {
 	 */
 	public function site_theme(): string {
 		return $this->sanitize_site_theme( (string) $this->get( 'kjmhcg_site_theme', '' ) );
+	}
+
+	/**
+	 * Accent colours offered in the Content tab. Keys are Tailwind palette
+	 * names the frontend understands; '' keeps the design's own colour.
+	 *
+	 * @return array<string, array{label:string, hex:string}>
+	 */
+	public function site_accents(): array {
+		$accents = array(
+			'blue'    => array( __( 'Blue', 'kjm-headless-cms-gateway' ), '#2563eb' ),
+			'indigo'  => array( __( 'Indigo', 'kjm-headless-cms-gateway' ), '#4f46e5' ),
+			'violet'  => array( __( 'Violet', 'kjm-headless-cms-gateway' ), '#7c3aed' ),
+			'purple'  => array( __( 'Purple', 'kjm-headless-cms-gateway' ), '#9333ea' ),
+			'fuchsia' => array( __( 'Fuchsia', 'kjm-headless-cms-gateway' ), '#c026d3' ),
+			'pink'    => array( __( 'Pink', 'kjm-headless-cms-gateway' ), '#db2777' ),
+			'rose'    => array( __( 'Rose', 'kjm-headless-cms-gateway' ), '#e11d48' ),
+			'red'     => array( __( 'Red', 'kjm-headless-cms-gateway' ), '#dc2626' ),
+			'orange'  => array( __( 'Orange', 'kjm-headless-cms-gateway' ), '#ea580c' ),
+			'amber'   => array( __( 'Amber', 'kjm-headless-cms-gateway' ), '#d97706' ),
+			'lime'    => array( __( 'Lime', 'kjm-headless-cms-gateway' ), '#65a30d' ),
+			'green'   => array( __( 'Green', 'kjm-headless-cms-gateway' ), '#16a34a' ),
+			'emerald' => array( __( 'Emerald', 'kjm-headless-cms-gateway' ), '#059669' ),
+			'teal'    => array( __( 'Teal', 'kjm-headless-cms-gateway' ), '#0d9488' ),
+			'cyan'    => array( __( 'Cyan', 'kjm-headless-cms-gateway' ), '#0891b2' ),
+			'sky'     => array( __( 'Sky', 'kjm-headless-cms-gateway' ), '#0284c7' ),
+		);
+		$out     = array();
+		foreach ( $accents as $key => $pair ) {
+			$out[ $key ] = array(
+				'label' => $pair[0],
+				'hex'   => $pair[1],
+			);
+		}
+		return $out;
+	}
+
+	/**
+	 * Default colour modes ('' = the design's own default, usually the
+	 * reader's system setting).
+	 *
+	 * @return array<string, string> value => label
+	 */
+	public function site_color_modes(): array {
+		return array(
+			''       => __( 'Design default', 'kjm-headless-cms-gateway' ),
+			'system' => __( 'Follow reader\'s device', 'kjm-headless-cms-gateway' ),
+			'light'  => __( 'Light', 'kjm-headless-cms-gateway' ),
+			'dark'   => __( 'Dark', 'kjm-headless-cms-gateway' ),
+		);
+	}
+
+	/**
+	 * Return the chosen accent colour for the frontend: a palette key
+	 * (e.g. "rose"), a "#rrggbb" hex when "Custom" is picked, or '' for the
+	 * design's own colour.
+	 */
+	public function site_accent(): string {
+		$key = $this->sanitize_site_accent( (string) $this->get( 'kjmhcg_site_accent', '' ) );
+		if ( 'custom' === $key ) {
+			return $this->site_accent_custom();
+		}
+		return $key;
+	}
+
+	/**
+	 * Return the accent key exactly as saved (including "custom"), for the
+	 * settings screen.
+	 */
+	public function site_accent_choice(): string {
+		return $this->sanitize_site_accent( (string) $this->get( 'kjmhcg_site_accent', '' ) );
+	}
+
+	/**
+	 * Return the custom accent colour as "#rrggbb", or '' when unset.
+	 */
+	public function site_accent_custom(): string {
+		return $this->sanitize_site_accent_custom( (string) $this->get( 'kjmhcg_site_accent_custom', '' ) );
+	}
+
+	/**
+	 * Return the chosen default colour mode, or '' for the design's own.
+	 */
+	public function site_color_mode(): string {
+		return $this->sanitize_site_color_mode( (string) $this->get( 'kjmhcg_site_color_mode', '' ) );
+	}
+
+	/**
+	 * Sanitize the accent colour to a known key, "custom", or '' (design default).
+	 *
+	 * @param string|null $value Raw value.
+	 * @return string
+	 */
+	public function sanitize_site_accent( ?string $value ): string {
+		$value = sanitize_key( (string) $value );
+		if ( 'custom' === $value ) {
+			return $value;
+		}
+		return array_key_exists( $value, $this->site_accents() ) ? $value : '';
+	}
+
+	/**
+	 * Sanitize the custom accent colour to a 6-digit "#rrggbb" hex, or ''.
+	 *
+	 * @param string|null $value Raw value from the colour picker.
+	 * @return string
+	 */
+	public function sanitize_site_accent_custom( ?string $value ): string {
+		$hex = sanitize_hex_color( trim( (string) $value ) );
+		if ( ! is_string( $hex ) || 7 !== strlen( $hex ) ) {
+			return '';
+		}
+		return strtolower( $hex );
+	}
+
+	/**
+	 * Sanitize the default colour mode to a known key ('' = design default).
+	 *
+	 * @param string|null $value Raw value.
+	 * @return string
+	 */
+	public function sanitize_site_color_mode( ?string $value ): string {
+		$value = sanitize_key( (string) $value );
+		return array_key_exists( $value, $this->site_color_modes() ) ? $value : '';
 	}
 
 	/**
@@ -420,8 +589,9 @@ class Settings {
 	 * Sanitize a newline-separated list of URLs.
 	 *
 	 * Each line must be an absolute http(s) URL (an origin such as
-	 * https://example.com); anything else is dropped. Tolerates null (see
-	 * register_settings()).
+	 * https://example.com) or a lone "*" (allow any origin, which
+	 * Cors::send_cors_headers() handles); anything else is dropped.
+	 * Tolerates null (see register_settings()).
 	 *
 	 * @param string|null $value Raw textarea input.
 	 * @return string
@@ -429,6 +599,10 @@ class Settings {
 	public function sanitize_origins( ?string $value ): string {
 		$clean = array();
 		foreach ( array_filter( array_map( 'trim', explode( "\n", (string) $value ) ) ) as $line ) {
+			if ( '*' === $line ) {
+				$clean[] = '*';
+				continue;
+			}
 			$url = untrailingslashit( esc_url_raw( $line, array( 'http', 'https' ) ) );
 			if ( '' !== $url && wp_http_validate_url( $url ) ) {
 				$clean[] = $url;

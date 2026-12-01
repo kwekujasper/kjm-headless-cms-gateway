@@ -100,5 +100,25 @@ class Graphql {
 				'resolve'     => fn() => $this->settings->site_theme(),
 			)
 		);
+
+		register_graphql_field(
+			'GeneralSettings',
+			'siteAccent',
+			array(
+				'type'        => 'String',
+				'description' => __( 'Accent colour chosen in the Content tab: a Tailwind palette name such as "rose", a "#rrggbb" custom colour, or empty for the design default.', 'kjm-headless-cms-gateway' ),
+				'resolve'     => fn() => $this->settings->site_accent(),
+			)
+		);
+
+		register_graphql_field(
+			'GeneralSettings',
+			'siteColorMode',
+			array(
+				'type'        => 'String',
+				'description' => __( 'Default colour mode chosen in the Content tab ("system", "light" or "dark"), or empty for the design default.', 'kjm-headless-cms-gateway' ),
+				'resolve'     => fn() => $this->settings->site_color_mode(),
+			)
+		);
 	}
 }
