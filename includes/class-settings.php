@@ -535,8 +535,9 @@ class Settings {
 	 * Sanitize a newline-separated list of URLs.
 	 *
 	 * Each line must be an absolute http(s) URL (an origin such as
-	 * https://example.com); anything else is dropped. Tolerates null (see
-	 * register_settings()).
+	 * https://example.com) or a lone "*" (allow any origin, which
+	 * Cors::send_cors_headers() handles); anything else is dropped.
+	 * Tolerates null (see register_settings()).
 	 *
 	 * @param string|null $value Raw textarea input.
 	 * @return string
@@ -544,6 +545,10 @@ class Settings {
 	public function sanitize_origins( ?string $value ): string {
 		$clean = array();
 		foreach ( array_filter( array_map( 'trim', explode( "\n", (string) $value ) ) ) as $line ) {
+			if ( '*' === $line ) {
+				$clean[] = '*';
+				continue;
+			}
 			$url = untrailingslashit( esc_url_raw( $line, array( 'http', 'https' ) ) );
 			if ( '' !== $url && wp_http_validate_url( $url ) ) {
 				$clean[] = $url;
