@@ -347,6 +347,13 @@ class Settings {
 			'gaming'         => __( 'Gaming — dark, lime, monospace', 'kjm-headless-cms-gateway' ),
 			'faith'          => __( 'Faith — calm sidebar blog', 'kjm-headless-cms-gateway' ),
 			'education'      => __( 'Education — friendly card grid', 'kjm-headless-cms-gateway' ),
+			'broadcast'      => __( 'Broadcast — 24-hour news network, red', 'kjm-headless-cms-gateway' ),
+			'network'        => __( 'Network — TV-news front page, navy', 'kjm-headless-cms-gateway' ),
+			'bulletin'       => __( 'Bulletin — public-service news, black and red', 'kjm-headless-cms-gateway' ),
+			'metro'          => __( 'Metro — local and city news, green', 'kjm-headless-cms-gateway' ),
+			'continent'      => __( 'Continent — regional news portal, amber', 'kjm-headless-cms-gateway' ),
+			'wire'           => __( 'Wire — news-agency feed, lightest', 'kjm-headless-cms-gateway' ),
+			'capital'        => __( 'Capital — politics and finance wire', 'kjm-headless-cms-gateway' ),
 		);
 
 		/**
