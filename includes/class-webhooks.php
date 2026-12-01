@@ -71,7 +71,7 @@ class Webhooks {
 		// strategy, post path prefix): the frontend reads them over GraphQL, so
 		// a change must refresh its cache right away — e.g. a new Site design
 		// shows up immediately instead of after the frontend's cache window.
-		foreach ( array( 'kjmhcg_site_theme', 'kjmhcg_home_category', 'kjmhcg_menu_items', 'kjmhcg_homepage_sections', 'kjmhcg_image_strategy', 'kjmhcg_post_path_prefix' ) as $kjmhcg_option ) {
+		foreach ( array( 'kjmhcg_site_theme', 'kjmhcg_site_accent', 'kjmhcg_site_color_mode', 'kjmhcg_home_category', 'kjmhcg_menu_items', 'kjmhcg_homepage_sections', 'kjmhcg_image_strategy', 'kjmhcg_post_path_prefix' ) as $kjmhcg_option ) {
 			add_action( 'update_option_' . $kjmhcg_option, array( $this, 'on_settings_changed' ) );
 		}
 

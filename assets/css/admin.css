@@ -1194,3 +1194,116 @@ body.settings_page_kjm-headless-cms-gateway {
 .settings_page_kjm-headless-cms-gateway .kjmhcg-wrap > .update-nag {
 	display: none !important;
 }
+
+/* ── Accent swatches and segmented control (Content tab) ───────── */
+.kjmhcg-swatches,
+.kjmhcg-segmented {
+	border: 0;
+	margin: 0;
+	padding: 0;
+	min-width: 0;
+}
+
+.kjmhcg-swatches {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 10px;
+}
+
+.kjmhcg-swatch {
+	position: relative;
+	cursor: pointer;
+}
+
+.kjmhcg-swatch input {
+	position: absolute;
+	opacity: 0;
+	width: 1px;
+	height: 1px;
+}
+
+.kjmhcg-swatch__dot {
+	display: block;
+	width: 30px;
+	height: 30px;
+	border-radius: 50%;
+	background: var(--kjm-swatch, #94a3b8);
+	box-shadow: inset 0 0 0 1px rgba(15, 23, 42, 0.12);
+	transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.kjmhcg-swatch--default .kjmhcg-swatch__dot {
+	background: repeating-linear-gradient(45deg, #e2e8f0 0 4px, #fff 4px 8px);
+}
+
+.kjmhcg-swatch:hover .kjmhcg-swatch__dot {
+	transform: scale(1.08);
+}
+
+.kjmhcg-swatch input:checked + .kjmhcg-swatch__dot {
+	box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--kjm-text);
+}
+
+.kjmhcg-swatch input:focus-visible + .kjmhcg-swatch__dot {
+	box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--kjm-primary);
+}
+
+.kjmhcg-segmented {
+	display: inline-flex;
+	flex-wrap: wrap;
+	gap: 4px;
+	padding: 4px;
+	background: var(--kjm-divider);
+	border: 1px solid var(--kjm-border);
+	border-radius: 12px;
+}
+
+.kjmhcg-segmented__item {
+	position: relative;
+	cursor: pointer;
+}
+
+.kjmhcg-segmented__item input {
+	position: absolute;
+	opacity: 0;
+	width: 1px;
+	height: 1px;
+}
+
+.kjmhcg-segmented__item span {
+	display: block;
+	padding: 7px 14px;
+	border-radius: 9px;
+	font-size: 13px;
+	font-weight: 500;
+	color: var(--kjm-muted);
+	transition: background 0.15s ease, color 0.15s ease;
+}
+
+.kjmhcg-segmented__item input:checked + span {
+	background: #fff;
+	color: var(--kjm-text);
+	box-shadow: 0 1px 3px rgba(15, 23, 42, 0.12);
+}
+
+.kjmhcg-segmented__item input:focus-visible + span {
+	outline: 2px solid var(--kjm-primary);
+	outline-offset: 1px;
+}
+
+.kjmhcg-swatch--blue { --kjm-swatch: #2563eb; }
+.kjmhcg-swatch--indigo { --kjm-swatch: #4f46e5; }
+.kjmhcg-swatch--violet { --kjm-swatch: #7c3aed; }
+.kjmhcg-swatch--purple { --kjm-swatch: #9333ea; }
+.kjmhcg-swatch--fuchsia { --kjm-swatch: #c026d3; }
+.kjmhcg-swatch--pink { --kjm-swatch: #db2777; }
+.kjmhcg-swatch--rose { --kjm-swatch: #e11d48; }
+.kjmhcg-swatch--red { --kjm-swatch: #dc2626; }
+.kjmhcg-swatch--orange { --kjm-swatch: #ea580c; }
+.kjmhcg-swatch--amber { --kjm-swatch: #d97706; }
+.kjmhcg-swatch--lime { --kjm-swatch: #65a30d; }
+.kjmhcg-swatch--green { --kjm-swatch: #16a34a; }
+.kjmhcg-swatch--emerald { --kjm-swatch: #059669; }
+.kjmhcg-swatch--teal { --kjm-swatch: #0d9488; }
+.kjmhcg-swatch--cyan { --kjm-swatch: #0891b2; }
+.kjmhcg-swatch--sky { --kjm-swatch: #0284c7; }

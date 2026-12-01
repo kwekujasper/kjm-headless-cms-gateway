@@ -107,6 +107,8 @@ class Activator {
 			'kjmhcg_menu_items'              => '',
 			'kjmhcg_homepage_sections'       => '',
 			'kjmhcg_site_theme'              => '',
+			'kjmhcg_site_accent'             => '',
+			'kjmhcg_site_color_mode'         => '',
 			'kjmhcg_webhooks'                => array(),
 		);
 

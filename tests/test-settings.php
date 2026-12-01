@@ -39,8 +39,8 @@ class Test_Settings extends WP_UnitTestCase {
 	}
 
 	public function test_frontend_url_returns_configured_url(): void {
-		update_option( 'kjmhcg_frontend_url', 'https://plus233.com' );
-		$this->assertSame( 'https://plus233.com', $this->settings->frontend_url() );
+		update_option( 'kjmhcg_frontend_url', 'https://example.com' );
+		$this->assertSame( 'https://example.com', $this->settings->frontend_url() );
 	}
 
 	public function test_allowed_origins_returns_empty_array_by_default(): void {
@@ -48,15 +48,15 @@ class Test_Settings extends WP_UnitTestCase {
 	}
 
 	public function test_allowed_origins_parses_newline_separated_list(): void {
-		update_option( 'kjmhcg_allowed_origins', "https://plus233.com\nhttps://app.plus233.com" );
+		update_option( 'kjmhcg_allowed_origins', "https://example.com\nhttps://app.example.com" );
 		$origins = $this->settings->allowed_origins();
 		$this->assertCount( 2, $origins );
-		$this->assertContains( 'https://plus233.com', $origins );
-		$this->assertContains( 'https://app.plus233.com', $origins );
+		$this->assertContains( 'https://example.com', $origins );
+		$this->assertContains( 'https://app.example.com', $origins );
 	}
 
 	public function test_sanitize_origins_strips_whitespace(): void {
-		$result = $this->settings->sanitize_origins( "  https://plus233.com  \n  https://app.plus233.com  \n" );
+		$result = $this->settings->sanitize_origins( "  https://example.com  \n  https://app.example.com  \n" );
 		$lines  = explode( "\n", $result );
 		$this->assertCount( 2, array_filter( $lines ) );
 	}
