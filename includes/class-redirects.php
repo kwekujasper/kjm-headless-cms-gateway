@@ -16,14 +16,22 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 class Redirects {
 
+	/**
+	 * Constructor.
+	 *
+	 * @param \Settings $settings Plugin settings accessor.
+	 */
 	public function __construct( private Settings $settings ) {}
 
+	/**
+	 * Register WordPress hooks.
+	 */
 	public function register_hooks(): void {
-		add_action( 'template_redirect', [ $this, 'maybe_redirect' ], 1 );
-		add_action( 'send_headers', [ $this, 'maybe_noindex' ], 1 );
+		add_action( 'template_redirect', array( $this, 'maybe_redirect' ), 1 );
+		add_action( 'send_headers', array( $this, 'maybe_noindex' ), 1 );
 
 		// Optional robots.txt override.
-		add_action( 'do_robots', [ $this, 'maybe_override_robots' ] );
+		add_action( 'do_robots', array( $this, 'maybe_override_robots' ) );
 	}
 
 	/**
@@ -71,6 +79,8 @@ class Redirects {
 
 	/**
 	 * Determine the redirect destination, optionally preserving the request slug/path.
+	 *
+	 * @param string $frontend_url Frontend base URL.
 	 */
 	private function build_destination( string $frontend_url ): string {
 		$frontend_url = rtrim( $frontend_url, '/' );
@@ -165,6 +175,18 @@ class Redirects {
 	private function show_maintenance(): void {
 		status_header( 503 );
 		nocache_headers();
+		header( 'Retry-After: 3600' );
+
+		// Registered here (not in the template) so the page's CSS is loaded
+		// through the WordPress dependency API; the template prints it with
+		// wp_print_styles(). This standalone page deliberately skips
+		// wp_head() so no theme or plugin assets leak onto it.
+		wp_register_style(
+			'kjmhcg-maintenance',
+			KJMHCG_PLUGIN_URL . 'assets/css/maintenance.css',
+			array(),
+			KJMHCG_VERSION
+		);
 
 		$template = KJMHCG_PLUGIN_DIR . 'templates/maintenance.php';
 		if ( file_exists( $template ) ) {
@@ -193,7 +215,7 @@ class Redirects {
 
 		$request_uri = isset( $_SERVER['REQUEST_URI'] ) ? sanitize_url( wp_unslash( $_SERVER['REQUEST_URI'] ) ) : '';
 
-		$allowed_patterns = [
+		$allowed_patterns = array(
 			'#^/wp-json(/|$)#i',
 			'#^/graphql(/|$)#i',
 			'#^/wp-admin(/|$)#i',
@@ -205,7 +227,7 @@ class Redirects {
 			'#^/favicon\.ico$#i',
 			'#^/robots\.txt$#i',
 			'#^/sitemap#i',
-		];
+		);
 
 		foreach ( $allowed_patterns as $pattern ) {
 			if ( preg_match( $pattern, $request_uri ) ) {

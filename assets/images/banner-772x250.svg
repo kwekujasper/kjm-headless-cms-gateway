@@ -12,8 +12,8 @@
   <circle cx="140" cy="72" r="10" fill="#4f46e5" opacity="0.6"/>
 
   <!-- Title -->
-  <text x="220" y="120" font-family="system-ui, -apple-system, sans-serif" font-size="42" font-weight="700" fill="#f1f5f9">
-    HeadlessWP
+  <text x="220" y="120" font-family="system-ui, -apple-system, sans-serif" font-size="40" font-weight="700" fill="#f1f5f9">
+    KJM Headless CMS Gateway
   </text>
   <text x="220" y="158" font-family="system-ui, -apple-system, sans-serif" font-size="22" font-weight="400" fill="#94a3b8">
     by Kweku Jasper Media
@@ -21,12 +21,7 @@
 
   <!-- Tagline -->
   <text x="220" y="200" font-family="system-ui, -apple-system, sans-serif" font-size="14" fill="#64748b">
-    WordPress → Headless CMS for Next.js · Nuxt · Astro · SvelteKit
+    Headless CMS gateway for Next.js · Nuxt · Astro · SvelteKit
   </text>
 
-  <!-- Version badge -->
-  <rect x="600" y="108" width="140" height="34" rx="6" fill="#4f46e5"/>
-  <text x="670" y="130" font-family="system-ui, -apple-system, sans-serif" font-size="14" font-weight="600" fill="#fff" text-anchor="middle">
-    v1.0.1
-  </text>
 </svg>

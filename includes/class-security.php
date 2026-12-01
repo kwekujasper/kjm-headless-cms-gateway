@@ -19,8 +19,16 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 class Security {
 
+	/**
+	 * Constructor.
+	 *
+	 * @param \Settings $settings Plugin settings accessor.
+	 */
 	public function __construct( private Settings $settings ) {}
 
+	/**
+	 * Register WordPress hooks.
+	 */
 	public function register_hooks(): void {
 		// Remove version from head and RSS.
 		remove_action( 'wp_head', 'wp_generator' );
@@ -33,11 +41,11 @@ class Security {
 
 		if ( ! $this->settings->is_enabled( 'kjmhcg_xmlrpc_enabled' ) ) {
 			add_filter( 'xmlrpc_enabled', '__return_false' );
-			add_filter( 'xmlrpc_methods', [ $this, 'remove_xmlrpc_methods' ] );
+			add_filter( 'xmlrpc_methods', array( $this, 'remove_xmlrpc_methods' ) );
 		}
 
 		// Add security headers on all frontend responses.
-		add_action( 'send_headers', [ $this, 'add_security_headers' ] );
+		add_action( 'send_headers', array( $this, 'add_security_headers' ) );
 	}
 
 	/**
@@ -46,8 +54,8 @@ class Security {
 	 * @param array $methods Existing XML-RPC methods.
 	 * @return array
 	 */
-	public function remove_xmlrpc_methods( array $methods ): array {
-		return [];
+	public function remove_xmlrpc_methods( array $methods ): array { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.Found -- Filter callback signature; every method is intentionally dropped.
+		return array();
 	}
 
 	/**

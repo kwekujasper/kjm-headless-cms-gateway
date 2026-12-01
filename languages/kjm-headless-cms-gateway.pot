@@ -2,8 +2,8 @@
 # This file is distributed under the GPL v2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: KJM Headless CMS Gateway 1.4.0\n"
-"Report-Msgid-Bugs-To: https://kwekujasper.com\n"
+"Project-Id-Version: KJM Headless CMS Gateway 1.5.0\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/kjm-headless-cms-gateway\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"

@@ -18,12 +18,20 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 class Cors {
 
+	/**
+	 * Constructor.
+	 *
+	 * @param \Settings $settings Plugin settings accessor.
+	 */
 	public function __construct( private Settings $settings ) {}
 
+	/**
+	 * Register WordPress hooks.
+	 */
 	public function register_hooks(): void {
-		add_action( 'send_headers',            [ $this, 'send_cors_headers' ] );
-		add_action( 'rest_api_init',           [ $this, 'send_cors_headers' ], 15 );
-		add_filter( 'rest_pre_serve_request',  [ $this, 'handle_preflight' ] );
+		add_action( 'send_headers', array( $this, 'send_cors_headers' ) );
+		add_action( 'rest_api_init', array( $this, 'send_cors_headers' ), 15 );
+		add_filter( 'rest_pre_serve_request', array( $this, 'handle_preflight' ) );
 	}
 
 	/**

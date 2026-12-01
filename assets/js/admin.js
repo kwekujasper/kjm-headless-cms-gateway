@@ -115,13 +115,13 @@
 
 	function openResetModal() {
 		$( '#kjmhcg-reset-password' ).val( '' );
-		$( '#kjmhcg-reset-modal-error' ).hide();
-		$resetOverlay.show();
+		$( '#kjmhcg-reset-modal-error' ).prop( 'hidden', true );
+		$resetOverlay.prop( 'hidden', false );
 		$( '#kjmhcg-reset-password' ).trigger( 'focus' );
 	}
 
 	function closeResetModal() {
-		$resetOverlay.hide();
+		$resetOverlay.prop( 'hidden', true );
 	}
 
 	$( '#kjmhcg-reset-open' ).on( 'click', openResetModal );
@@ -134,7 +134,7 @@
 	} );
 
 	$( document ).on( 'keydown', function ( e ) {
-		if ( 'Escape' === e.key && $resetOverlay.is( ':visible' ) ) {
+		if ( 'Escape' === e.key && ! $resetOverlay.prop( 'hidden' ) ) {
 			closeResetModal();
 		}
 	} );
@@ -150,7 +150,7 @@
 		const password = $( '#kjmhcg-reset-password' ).val();
 
 		if ( ! password ) {
-			$( '#kjmhcg-reset-modal-error' ).show();
+			$( '#kjmhcg-reset-modal-error' ).prop( 'hidden', false );
 			return;
 		}
 
@@ -171,15 +171,15 @@
 		$( '#kjmhcg-webhook-url' ).val( '' );
 		$( '#kjmhcg-webhook-secret' ).val( '' ).attr( 'type', 'password' );
 		$( '#kjmhcg-webhook-secret-toggle' ).text( cfg.i18n.showSecret );
-		$( '#kjmhcg-webhook-secret-note' ).hide();
+		$( '#kjmhcg-webhook-secret-note' ).prop( 'hidden', true );
 		$( '#kjmhcg-webhook-payload' ).val( '{"type":{{type}},"slug":{{slug}}}' );
 		$( '#kjmhcg-webhook-enabled' ).prop( 'checked', true );
-		$formError.hide().text( '' );
+		$formError.prop( 'hidden', true ).text( '' );
 	}
 
 	$( '#kjmhcg-webhook-add' ).on( 'click', function () {
 		resetWebhookForm();
-		$formWrap.show();
+		$formWrap.prop( 'hidden', false );
 		$formWrap.get( 0 ).scrollIntoView( { behavior: 'smooth', block: 'nearest' } );
 	} );
 
@@ -192,12 +192,12 @@
 		$( '#kjmhcg-webhook-name' ).val( cfg.i18n.quickSetupName );
 		$( '.kjmhcg-webhook-trigger' ).prop( 'checked', true );
 		$( '#kjmhcg-webhook-url' ).trigger( 'focus' );
-		$formWrap.show();
+		$formWrap.prop( 'hidden', false );
 		$formWrap.get( 0 ).scrollIntoView( { behavior: 'smooth', block: 'nearest' } );
 	} );
 
 	$( '#kjmhcg-webhook-cancel' ).on( 'click', function () {
-		$formWrap.hide();
+		$formWrap.prop( 'hidden', true );
 	} );
 
 	$( document ).on( 'click', '.kjmhcg-webhook-edit', function () {
@@ -228,10 +228,10 @@
 			} );
 
 			if ( webhook.has_secret ) {
-				$( '#kjmhcg-webhook-secret-note' ).show();
+				$( '#kjmhcg-webhook-secret-note' ).prop( 'hidden', false );
 			}
 
-			$formWrap.show();
+			$formWrap.prop( 'hidden', false );
 			$formWrap.get( 0 ).scrollIntoView( { behavior: 'smooth', block: 'nearest' } );
 		} );
 	} );
@@ -243,12 +243,12 @@
 		} ).get();
 
 		if ( ! triggers.length ) {
-			$formError.text( cfg.i18n.noTriggers ).show();
+			$formError.text( cfg.i18n.noTriggers ).prop( 'hidden', false );
 			return;
 		}
 
 		$btn.text( cfg.i18n.saving ).prop( 'disabled', true );
-		$formError.hide();
+		$formError.prop( 'hidden', true );
 
 		$.post( cfg.ajaxUrl, {
 			action   : 'kjmhcg_webhook_save',
@@ -266,10 +266,10 @@
 				window.location.reload();
 				return;
 			}
-			$formError.text( response.data || cfg.i18n.error ).show();
+			$formError.text( response.data || cfg.i18n.error ).prop( 'hidden', false );
 		} )
 		.fail( function () {
-			$formError.text( cfg.i18n.error ).show();
+			$formError.text( cfg.i18n.error ).prop( 'hidden', false );
 		} )
 		.always( function () {
 			$btn.text( cfg.i18n.save ).prop( 'disabled', false );
@@ -352,7 +352,7 @@
 			if ( response.success ) {
 				$( '#kjmhcg-webhook-secret' ).val( response.data.secret ).attr( 'type', 'text' );
 				$( '#kjmhcg-webhook-secret-toggle' ).text( cfg.i18n.hideSecret );
-				$( '#kjmhcg-webhook-secret-note' ).hide();
+				$( '#kjmhcg-webhook-secret-note' ).prop( 'hidden', true );
 			}
 		} )
 		.always( function () {

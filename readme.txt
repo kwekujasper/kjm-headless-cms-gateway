@@ -4,7 +4,7 @@ Tags: headless, rest-api, graphql, cors, redirect
 Requires at least: 6.5
 Tested up to: 7.0
 Requires PHP: 8.1
-Stable tag: 1.4.0
+Stable tag: 1.7.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -21,6 +21,7 @@ Transform WordPress into a secure, configurable headless CMS for any modern fron
 * **SEO Protection** — `X-Robots-Tag: noindex, nofollow` header + optional robots.txt override
 * **CORS Management** — Configure allowed origins with fine-grained `Access-Control-*` headers
 * **Frontend Content Mapping** — A no-code "Content" tab that maps your WordPress categories to frontend slots: which category fills the homepage feed, a drag-ordered navigation menu of categories and custom links, and which categories appear as their own homepage sections. Exposed over GraphQL (`generalSettings.homeCategory`, `menuItems`, `homepageSections`) so you change categories in WordPress and the frontend follows — no code edits or redeploy needed
+* **Site Design Picker** — Choose from 38 frontend designs in the Content tab, with preview pictures, plus an accent colour (16 presets or any custom colour) and a light/dark default (exposed over GraphQL as `generalSettings.siteTheme`, `siteAccent` and `siteColorMode`). Frontends that support switchable designs pick it up on their next content refresh — no redeploy. The designs and their preview pictures can be changed with the `kjmhcg_site_themes` and `kjmhcg_site_theme_previews` filters
 * **Feature Toggles** — Disable RSS, search, comments, author archives, date archives
 * **Maintenance Mode** — Show a branded maintenance page when the frontend is unavailable
 * **Health Checker** — Dashboard widget that verifies REST API, GraphQL, frontend reachability, and CORS configuration
@@ -89,7 +90,39 @@ By default XML-RPC remains enabled (useful for Jetpack and mobile apps). You can
 4. Health Checker — live status of all endpoints.
 5. Tools — export, import, flush, and reset.
 
+== External services ==
+
+This plugin does not contact any third-party service on its own. It only sends HTTP requests to URLs that a site administrator enters in its settings:
+
+* **Webhooks** — when an enabled webhook's trigger fires (for example, a post is published), the plugin sends a POST request with the configured JSON payload and bearer secret to the webhook URL you entered. No data is sent until you create and enable a webhook.
+* **Health check** — when you run the Health check (or view the dashboard widget), the plugin requests your configured Frontend URL and this site's own REST API and GraphQL endpoints to report whether they respond.
+
+The "Image Optimization" setting only tells your frontend which image strategy to use; the plugin itself never contacts an image service.
+
 == Changelog ==
+
+= 1.7.0 =
+* 11 more frontend designs in the style of big news networks and agencies: Broadcast, Network, Bulletin, Metro, Continent, Wire, Capital, Headline, Night Desk, Global and Dispatch (38 designs in total). Each has a preview picture.
+* Custom accent colour: pick any colour with the colour picker (the rainbow circle); the frontend builds lighter and darker shades from it. `generalSettings.siteAccent` returns the "#rrggbb" value when it is selected.
+* Fix: a lone `*` in Allowed CORS origins is kept when saving, so the allow-all mode works again.
+
+= 1.6.0 =
+* 19 more frontend designs in the Site design picker (27 in total), covering world-news portals, newspapers, journals, blogs and niche sites: Spotlight, Blogger, Mosaic, Midnight, Sports, Business, Wellness, World News, The Daily, Pulse, Journal, Chronicle, Essay, Travel, Food & Recipes, Entertainment, Gaming, Faith and Education. Each has a preview picture.
+* New **Accent colour** option: recolour any design's links, buttons and highlights from 16 colours without changing its layout. Exposed over GraphQL as `generalSettings.siteAccent`.
+* New **Light or dark** option: choose whether the site first opens in light mode, dark mode or the reader's device setting. Exposed as `generalSettings.siteColorMode`.
+* Changing the accent colour or colour mode fires the "Site Settings Updated" webhook, so the frontend refreshes immediately.
+* Example URLs in the settings screens now use example.com.
+
+= 1.5.0 =
+* New **Site design** picker in the Content tab, with a preview picture of each design, exposed over GraphQL as `generalSettings.siteTheme`, with a `kjmhcg_site_themes` filter to customise the list.
+* The "Site Settings Updated" webhook now also fires when this plugin's frontend settings change (site design, content mapping, image strategy, post path prefix), so the frontend refreshes immediately. It fires once per save.
+* Every setting now has a dedicated sanitizer: toggles are stored strictly as `0`/`1`, the post path prefix is slugified per segment, the frontend URL and CORS origins must be valid http(s) URLs, and choice fields only accept known values.
+* Settings import now runs every value through the same per-setting sanitizer as the settings page, ignores unknown keys and non-text values, and only accepts a genuine uploaded JSON file of a sensible size.
+* The maintenance page stylesheet is now a real CSS file loaded through the WordPress styles API instead of an inline style block; the page also sends a `Retry-After` header.
+* The reset-settings password check no longer alters passwords that contain special characters.
+* Admin screens: inline styles moved into the plugin stylesheet, and a new status overview at the top of the settings page.
+* Code brought in line with the WordPress Coding Standards (PHPCS + WPCS).
+
 
 = 1.4.0 =
 * Renamed the plugin from "Headless Bridge by KJM" to "KJM Headless CMS Gateway" (new slug `kjm-headless-cms-gateway`, new text domain, new option/hook/CSS prefixes and PHP namespace). The name and slug better describe what the plugin does. Sites already running an earlier version keep all their settings — on activation, values stored under the previous prefixes (`headlessbridge_*`, and the original `headlesswp_*`) are migrated automatically to the new `kjmhcg_*` keys.
@@ -156,6 +189,15 @@ By default XML-RPC remains enabled (useful for Jetpack and mobile apps). You can
 * Translation-ready (POT file included).
 
 == Upgrade Notice ==
+
+= 1.7.0 =
+Adds 11 news-network designs (38 in total) and a custom accent colour picker. Nothing needs reconfiguring.
+
+= 1.6.0 =
+Adds 19 more frontend designs, plus accent colour and light/dark options. Nothing needs reconfiguring.
+
+= 1.5.0 =
+Adds a Site design picker and stricter validation for every setting and for settings import. No settings need to be reconfigured.
 
 = 1.4.0 =
 Plugin renamed to "KJM Headless CMS Gateway" (new slug and menu location: Settings > Headless CMS Gateway). Your settings migrate automatically on activation — nothing to reconfigure — but re-check the settings screen at its new location and update any bookmarks.

@@ -25,13 +25,21 @@ class Health {
 	/** Cache duration in seconds. */
 	private const CACHE_TTL = 300;
 
+	/**
+	 * Constructor.
+	 *
+	 * @param \Settings $settings Plugin settings accessor.
+	 */
 	public function __construct( private Settings $settings ) {}
 
+	/**
+	 * Register WordPress hooks.
+	 */
 	public function register_hooks(): void {
-		add_action( 'wp_dashboard_setup', [ $this, 'register_dashboard_widget' ] );
-		add_action( 'rest_api_init',      [ $this, 'register_rest_route' ] );
-		add_action( 'wp_ajax_kjmhcg_health_check', [ $this, 'ajax_health_check' ] );
-		add_action( 'wp_ajax_kjmhcg_clear_health_cache', [ $this, 'ajax_clear_cache' ] );
+		add_action( 'wp_dashboard_setup', array( $this, 'register_dashboard_widget' ) );
+		add_action( 'rest_api_init', array( $this, 'register_rest_route' ) );
+		add_action( 'wp_ajax_kjmhcg_health_check', array( $this, 'ajax_health_check' ) );
+		add_action( 'wp_ajax_kjmhcg_clear_health_cache', array( $this, 'ajax_clear_cache' ) );
 	}
 
 	/**
@@ -45,7 +53,7 @@ class Health {
 		wp_add_dashboard_widget(
 			'kjmhcg_health_widget',
 			__( 'Headless CMS Gateway Status', 'kjm-headless-cms-gateway' ),
-			[ $this, 'render_dashboard_widget' ]
+			array( $this, 'render_dashboard_widget' )
 		);
 	}
 
@@ -64,11 +72,11 @@ class Health {
 		register_rest_route(
 			'kjmhcg/v1',
 			'/health',
-			[
+			array(
 				'methods'             => 'GET',
-				'callback'            => [ $this, 'rest_health_check' ],
-				'permission_callback' => [ $this, 'rest_permission' ],
-			]
+				'callback'            => array( $this, 'rest_health_check' ),
+				'permission_callback' => array( $this, 'rest_permission' ),
+			)
 		);
 	}
 
@@ -136,14 +144,14 @@ class Health {
 	 * @return array<string, mixed>
 	 */
 	public function run_checks( bool $refresh_cache = false ): array {
-		$results = [
+		$results = array(
 			'wp_api'     => $this->check_wp_api(),
 			'graphql'    => $this->check_graphql(),
 			'frontend'   => $this->check_frontend(),
 			'cors'       => $this->check_cors(),
 			'plugin'     => $this->check_plugin_status(),
 			'checked_at' => current_time( 'mysql' ),
-		];
+		);
 
 		if ( $refresh_cache || false === get_transient( self::CACHE_KEY ) ) {
 			set_transient( self::CACHE_KEY, $results, self::CACHE_TTL );
@@ -156,9 +164,18 @@ class Health {
 	// Individual checks
 	// -------------------------------------------------------------------------
 
+	/**
+	 * Health check: wp api.
+	 */
 	private function check_wp_api(): array {
 		$url      = rest_url( '/' );
-		$response = wp_remote_get( $url, [ 'timeout' => 5, 'sslverify' => apply_filters( 'kjmhcg_health_sslverify', true, $url ) ] );
+		$response = wp_remote_get(
+			$url,
+			array(
+				'timeout'   => 5,
+				'sslverify' => apply_filters( 'kjmhcg_health_sslverify', true, $url ),
+			)
+		);
 
 		if ( is_wp_error( $response ) ) {
 			return $this->result( false, $response->get_error_message() );
@@ -168,18 +185,24 @@ class Health {
 		return $this->result( $code >= 200 && $code < 300, "HTTP {$code}" );
 	}
 
+	/**
+	 * Health check: graphql.
+	 */
 	private function check_graphql(): array {
 		if ( ! function_exists( 'graphql' ) ) {
 			return $this->result( false, __( 'WPGraphQL plugin not active.', 'kjm-headless-cms-gateway' ) );
 		}
 
 		$url      = home_url( '/graphql' );
-		$response = wp_remote_post( $url, [
-			'timeout'     => 5,
-			'sslverify'   => apply_filters( 'kjmhcg_health_sslverify', true, $url ),
-			'headers'     => [ 'Content-Type' => 'application/json' ],
-			'body'        => wp_json_encode( [ 'query' => '{ __typename }' ] ),
-		] );
+		$response = wp_remote_post(
+			$url,
+			array(
+				'timeout'   => 5,
+				'sslverify' => apply_filters( 'kjmhcg_health_sslverify', true, $url ),
+				'headers'   => array( 'Content-Type' => 'application/json' ),
+				'body'      => wp_json_encode( array( 'query' => '{ __typename }' ) ),
+			)
+		);
 
 		if ( is_wp_error( $response ) ) {
 			return $this->result( false, $response->get_error_message() );
@@ -189,6 +212,9 @@ class Health {
 		return $this->result( $code >= 200 && $code < 300, "HTTP {$code}" );
 	}
 
+	/**
+	 * Health check: frontend.
+	 */
 	private function check_frontend(): array {
 		$frontend_url = $this->settings->frontend_url();
 
@@ -196,7 +222,13 @@ class Health {
 			return $this->result( false, __( 'No frontend URL configured.', 'kjm-headless-cms-gateway' ) );
 		}
 
-		$response = wp_remote_get( $frontend_url, [ 'timeout' => 8, 'sslverify' => apply_filters( 'kjmhcg_health_sslverify', true, $frontend_url ) ] );
+		$response = wp_remote_get(
+			$frontend_url,
+			array(
+				'timeout'   => 8,
+				'sslverify' => apply_filters( 'kjmhcg_health_sslverify', true, $frontend_url ),
+			)
+		);
 
 		if ( is_wp_error( $response ) ) {
 			return $this->result( false, $response->get_error_message() );
@@ -206,18 +238,27 @@ class Health {
 		return $this->result( $code >= 200 && $code < 400, "HTTP {$code}" );
 	}
 
+	/**
+	 * Health check: cors.
+	 */
 	private function check_cors(): array {
 		$origins = $this->settings->allowed_origins();
 		if ( empty( $origins ) ) {
 			return $this->result( null, __( 'No origins configured.', 'kjm-headless-cms-gateway' ) );
 		}
-		return $this->result( true, sprintf(
+		return $this->result(
+			true,
+			sprintf(
 			/* translators: %d: number of allowed origins */
-			_n( '%d origin configured.', '%d origins configured.', count( $origins ), 'kjm-headless-cms-gateway' ),
-			count( $origins )
-		) );
+				_n( '%d origin configured.', '%d origins configured.', count( $origins ), 'kjm-headless-cms-gateway' ),
+				count( $origins )
+			)
+		);
 	}
 
+	/**
+	 * Health check: plugin status.
+	 */
 	private function check_plugin_status(): array {
 		return $this->result(
 			true,
@@ -237,6 +278,9 @@ class Health {
 	 * @return array{ok: bool|null, detail: string}
 	 */
 	private function result( bool|null $ok, string $detail ): array {
-		return [ 'ok' => $ok, 'detail' => $detail ];
+		return array(
+			'ok'     => $ok,
+			'detail' => $detail,
+		);
 	}
 }

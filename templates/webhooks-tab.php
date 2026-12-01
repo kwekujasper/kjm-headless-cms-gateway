@@ -28,13 +28,13 @@ $records      = $webhooks->get_all();
 	<?php esc_html_e( 'Wire WordPress content events (post published, category changed, and more) to any outbound webhook — your Next.js frontend, Slack, Zapier, or anything else that accepts a POST request. A single webhook can be attached to multiple triggers.', 'kjm-headless-cms-gateway' ); ?>
 </p>
 <div class="kjmhcg-info-box">
-	<p style="margin-top:0;">
+	<p class="kjmhcg-mt-0">
 		<strong><?php esc_html_e( 'What "Send Test" and "Last Attempt" mean:', 'kjm-headless-cms-gateway' ); ?></strong>
 	</p>
 	<p>
 		<?php esc_html_e( '"Send Test" fires a one-off trial call right now, using sample data, and tells you immediately whether it succeeded or failed (with the reason). Use it after saving a webhook to confirm it\'s set up correctly.', 'kjm-headless-cms-gateway' ); ?>
 	</p>
-	<p style="margin-bottom:0;">
+	<p class="kjmhcg-mb-0">
 		<?php esc_html_e( '"Last Attempt" instead shows the most recent time this webhook fired for real — e.g. when you actually published a post — and which event triggered it. It won\'t always show a pass/fail mark, because real triggers fire in the background without waiting to hear back; use "Send Test" if you want a definite yes/no.', 'kjm-headless-cms-gateway' ); ?>
 	</p>
 </div>
@@ -75,8 +75,8 @@ $records      = $webhooks->get_all();
 						<span class="kjmhcg-status--info"><?php esc_html_e( 'Never fired', 'kjm-headless-cms-gateway' ); ?></span>
 					<?php else : ?>
 						<?php
-						$attempt = $webhook['last_attempt'];
-						$ok      = $attempt['ok'] ?? null;
+						$attempt      = $webhook['last_attempt'];
+						$ok           = $attempt['ok'] ?? null;
 						$status_class = true === $ok ? 'kjmhcg-status--pass' : ( false === $ok ? 'kjmhcg-status--fail' : 'kjmhcg-status--info' );
 						?>
 						<span class="<?php echo esc_attr( $status_class ); ?>">
@@ -105,7 +105,7 @@ $records      = $webhooks->get_all();
 	<?php esc_html_e( 'Not sure which to pick? "Quick Setup" is for the common case — telling your Next.js/Nuxt/etc. frontend to refresh whenever content changes. It fills in everything except your frontend URL and secret. "Add Custom Webhook" is for anything else (Slack, Zapier, a different service).', 'kjm-headless-cms-gateway' ); ?>
 </p>
 
-<div id="kjmhcg-webhook-form-wrap" class="kjmhcg-webhook-form-wrap" style="display:none;">
+<div id="kjmhcg-webhook-form-wrap" class="kjmhcg-webhook-form-wrap" hidden>
 	<h3 id="kjmhcg-webhook-form-title"><?php esc_html_e( 'Add New Webhook', 'kjm-headless-cms-gateway' ); ?></h3>
 
 	<input type="hidden" id="kjmhcg-webhook-id" value="" />
@@ -134,7 +134,7 @@ $records      = $webhooks->get_all();
 			<th scope="row"><label for="kjmhcg-webhook-url"><?php esc_html_e( 'URL', 'kjm-headless-cms-gateway' ); ?></label></th>
 			<td>
 				<input type="url" id="kjmhcg-webhook-url" class="regular-text"
-					placeholder="<?php echo esc_attr( $webhooks->suggested_url() ?: 'https://example.com/api/revalidate' ); ?>" />
+					placeholder="<?php echo esc_attr( '' !== $webhooks->suggested_url() ? $webhooks->suggested_url() : 'https://example.com/api/revalidate' ); ?>" />
 			</td>
 		</tr>
 		<tr>
@@ -143,7 +143,7 @@ $records      = $webhooks->get_all();
 				<input type="password" id="kjmhcg-webhook-secret" class="regular-text" autocomplete="off" />
 				<button type="button" class="button button-secondary" id="kjmhcg-webhook-secret-toggle"><?php esc_html_e( 'Show', 'kjm-headless-cms-gateway' ); ?></button>
 				<button type="button" class="button button-secondary" id="kjmhcg-webhook-secret-generate"><?php esc_html_e( 'Generate', 'kjm-headless-cms-gateway' ); ?></button>
-				<p class="description" id="kjmhcg-webhook-secret-note" style="display:none;">
+				<p class="description" id="kjmhcg-webhook-secret-note" hidden>
 					<?php esc_html_e( '(leave blank to keep the existing secret)', 'kjm-headless-cms-gateway' ); ?>
 				</p>
 				<p class="description"><?php esc_html_e( 'A shared password so only WordPress can trigger this webhook. Click Generate, then copy the value into your frontend\'s matching setting (e.g. REVALIDATE_SECRET).', 'kjm-headless-cms-gateway' ); ?></p>
@@ -173,7 +173,7 @@ $records      = $webhooks->get_all();
 		</tr>
 	</table>
 
-	<p class="kjmhcg-webhook-form-error" id="kjmhcg-webhook-form-error" style="display:none;"></p>
+	<p class="kjmhcg-webhook-form-error" id="kjmhcg-webhook-form-error" hidden></p>
 
 	<button type="button" class="button button-primary" id="kjmhcg-webhook-save"><?php esc_html_e( 'Save Webhook', 'kjm-headless-cms-gateway' ); ?></button>
 	<button type="button" class="button button-secondary" id="kjmhcg-webhook-cancel"><?php esc_html_e( 'Cancel', 'kjm-headless-cms-gateway' ); ?></button>

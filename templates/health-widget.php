@@ -15,17 +15,20 @@ if ( ! defined( 'ABSPATH' ) ) {
 // to the calling method, not real WordPress globals.
 // phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound
 
-$check_labels = [
+$check_labels = array(
 	'wp_api'   => __( 'WordPress REST API', 'kjm-headless-cms-gateway' ),
 	'graphql'  => __( 'GraphQL Endpoint', 'kjm-headless-cms-gateway' ),
 	'frontend' => __( 'Frontend Reachability', 'kjm-headless-cms-gateway' ),
 	'cors'     => __( 'CORS Configuration', 'kjm-headless-cms-gateway' ),
 	'plugin'   => __( 'Plugin Status', 'kjm-headless-cms-gateway' ),
-];
+);
 ?>
 <div class="kjmhcg-health-grid">
-	<?php foreach ( $check_labels as $key => $label ) :
-		if ( ! isset( $results[ $key ] ) ) continue;
+	<?php
+	foreach ( $check_labels as $key => $label ) :
+		if ( ! isset( $results[ $key ] ) ) {
+			continue;
+		}
 		$check  = $results[ $key ];
 		$ok     = $check['ok'];
 		$detail = $check['detail'];
@@ -43,7 +46,7 @@ $check_labels = [
 			$status_icon  = '●';
 			$status_text  = __( 'Info', 'kjm-headless-cms-gateway' );
 		}
-	?>
+		?>
 	<div class="kjmhcg-health-item">
 		<span class="kjmhcg-health-label"><?php echo esc_html( $label ); ?></span>
 		<span class="kjmhcg-health-status <?php echo esc_attr( $status_class ); ?>">

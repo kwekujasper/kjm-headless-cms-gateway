@@ -26,35 +26,60 @@ class Webhooks {
 	 * so another post type (custom, or from another plugin) can be added
 	 * without touching this file.
 	 */
-	private const TRACKED_POST_TYPES = [
-		'post'    => [ 'label' => 'Post', 'type' => 'post' ],
-		'page'    => [ 'label' => 'Page', 'type' => 'page' ],
-		'product' => [ 'label' => 'Product', 'type' => 'product' ],
-	];
+	private const TRACKED_POST_TYPES = array(
+		'post'    => array(
+			'label' => 'Post',
+			'type'  => 'post',
+		),
+		'page'    => array(
+			'label' => 'Page',
+			'type'  => 'page',
+		),
+		'product' => array(
+			'label' => 'Product',
+			'type'  => 'product',
+		),
+	);
 
+	/**
+	 * Constructor.
+	 *
+	 * @param \Settings $settings Plugin settings accessor.
+	 */
 	public function __construct( private Settings $settings ) {}
 
+	/**
+	 * Register WordPress hooks.
+	 */
 	public function register_hooks(): void {
-		add_action( 'transition_post_status', [ $this, 'on_transition_post_status' ], 10, 3 );
+		add_action( 'transition_post_status', array( $this, 'on_transition_post_status' ), 10, 3 );
 
-		add_action( 'created_category', [ $this, 'on_category_created' ] );
-		add_action( 'edited_category', [ $this, 'on_category_updated' ] );
-		add_action( 'delete_category', [ $this, 'on_category_deleted' ], 10, 3 );
+		add_action( 'created_category', array( $this, 'on_category_created' ) );
+		add_action( 'edited_category', array( $this, 'on_category_updated' ) );
+		add_action( 'delete_category', array( $this, 'on_category_deleted' ), 10, 3 );
 
-		add_action( 'profile_update', [ $this, 'on_author_changed' ] );
-		add_action( 'user_register', [ $this, 'on_author_changed' ] );
+		add_action( 'profile_update', array( $this, 'on_author_changed' ) );
+		add_action( 'user_register', array( $this, 'on_author_changed' ) );
 
-		add_action( 'wp_insert_comment', [ $this, 'on_comment_posted' ], 10, 2 );
+		add_action( 'wp_insert_comment', array( $this, 'on_comment_posted' ), 10, 2 );
 
-		add_action( 'update_option_blogname', [ $this, 'on_settings_changed' ] );
-		add_action( 'update_option_blogdescription', [ $this, 'on_settings_changed' ] );
-		add_action( 'update_option_site_icon', [ $this, 'on_settings_changed' ] );
+		add_action( 'update_option_blogname', array( $this, 'on_settings_changed' ) );
+		add_action( 'update_option_blogdescription', array( $this, 'on_settings_changed' ) );
+		add_action( 'update_option_site_icon', array( $this, 'on_settings_changed' ) );
 
-		add_action( 'wp_ajax_kjmhcg_webhook_save', [ $this, 'ajax_save' ] );
-		add_action( 'wp_ajax_kjmhcg_webhook_delete', [ $this, 'ajax_delete' ] );
-		add_action( 'wp_ajax_kjmhcg_webhook_get', [ $this, 'ajax_get' ] );
-		add_action( 'wp_ajax_kjmhcg_webhook_test', [ $this, 'ajax_test' ] );
-		add_action( 'wp_ajax_kjmhcg_generate_secret', [ $this, 'ajax_generate_secret' ] );
+		// This plugin's own frontend-facing settings (Content tab, image
+		// strategy, post path prefix): the frontend reads them over GraphQL, so
+		// a change must refresh its cache right away — e.g. a new Site design
+		// shows up immediately instead of after the frontend's cache window.
+		foreach ( array( 'kjmhcg_site_theme', 'kjmhcg_site_accent', 'kjmhcg_site_accent_custom', 'kjmhcg_site_color_mode', 'kjmhcg_home_category', 'kjmhcg_menu_items', 'kjmhcg_homepage_sections', 'kjmhcg_image_strategy', 'kjmhcg_post_path_prefix' ) as $kjmhcg_option ) {
+			add_action( 'update_option_' . $kjmhcg_option, array( $this, 'on_settings_changed' ) );
+		}
+
+		add_action( 'wp_ajax_kjmhcg_webhook_save', array( $this, 'ajax_save' ) );
+		add_action( 'wp_ajax_kjmhcg_webhook_delete', array( $this, 'ajax_delete' ) );
+		add_action( 'wp_ajax_kjmhcg_webhook_get', array( $this, 'ajax_get' ) );
+		add_action( 'wp_ajax_kjmhcg_webhook_test', array( $this, 'ajax_test' ) );
+		add_action( 'wp_ajax_kjmhcg_generate_secret', array( $this, 'ajax_generate_secret' ) );
 	}
 
 	// -------------------------------------------------------------------------
@@ -83,7 +108,7 @@ class Webhooks {
 	 * @return array<string, string>
 	 */
 	public function get_triggers(): array {
-		$triggers = [];
+		$triggers = array();
 
 		foreach ( $this->get_tracked_post_types() as $post_type => $meta ) {
 			$triggers[ "{$post_type}_published" ] = sprintf(
@@ -125,6 +150,13 @@ class Webhooks {
 	// WP hook handlers -> dispatch()
 	// -------------------------------------------------------------------------
 
+	/**
+	 * Handle the "transition post status" event.
+	 *
+	 * @param string   $new_status New post status.
+	 * @param string   $old_status Previous post status.
+	 * @param \WP_Post $post       Post object.
+	 */
 	public function on_transition_post_status( string $new_status, string $old_status, \WP_Post $post ): void {
 		if ( wp_is_post_revision( $post ) || wp_is_post_autosave( $post ) ) {
 			return;
@@ -145,14 +177,14 @@ class Webhooks {
 			return;
 		}
 
-		$context = [
+		$context = array(
 			'type'        => $tracked[ $post->post_type ]['type'],
 			'slug'        => $this->resolve_slug_for_context( $post, $new_status ),
 			'post_id'     => $post->ID,
 			'post_title'  => $post->post_title,
 			'post_url'    => (string) get_permalink( $post ),
 			'post_status' => $new_status,
-		];
+		);
 
 		if ( 'product' === $post->post_type && function_exists( 'wc_get_product' ) ) {
 			$product = wc_get_product( $post->ID );
@@ -167,11 +199,14 @@ class Webhooks {
 	}
 
 	/**
-	 * wp_trash_post() appends "__trashed" to post_name before firing
+	 * Wp_trash_post() appends "__trashed" to post_name before firing
 	 * transition_post_status, freeing the original slug for reuse — but it
 	 * stashes the pre-trash slug in this meta key so wp_untrash_post() can
 	 * restore it. Use that so a *_trashed webhook still reports the real
 	 * route instead of the mangled one.
+	 *
+	 * @param \WP_Post $post       Post object.
+	 * @param string   $new_status New post status.
 	 */
 	private function resolve_slug_for_context( \WP_Post $post, string $new_status ): string {
 		if ( 'trash' !== $new_status ) {
@@ -186,29 +221,52 @@ class Webhooks {
 		return (string) preg_replace( '/__trashed$/', '', $post->post_name );
 	}
 
+	/**
+	 * Handle the "category created" event.
+	 *
+	 * @param int $term_id Term ID.
+	 */
 	public function on_category_created( int $term_id ): void {
 		$this->dispatch_category( $term_id, 'category_created' );
 	}
 
+	/**
+	 * Handle the "category updated" event.
+	 *
+	 * @param int $term_id Term ID.
+	 */
 	public function on_category_updated( int $term_id ): void {
 		$this->dispatch_category( $term_id, 'category_updated' );
 	}
 
+	/**
+	 * Dispatch category.
+	 *
+	 * @param int    $term_id     Term ID.
+	 * @param string $trigger_key Trigger key, e.g. "post_published".
+	 */
 	private function dispatch_category( int $term_id, string $trigger_key ): void {
 		$term = get_term( $term_id, 'category' );
 		if ( ! $term instanceof \WP_Term ) {
 			return;
 		}
 
-		$this->dispatch( $trigger_key, [
-			'type'      => 'category',
-			'slug'      => $term->slug,
-			'term_id'   => $term->term_id,
-			'term_name' => $term->name,
-		] );
+		$this->dispatch(
+			$trigger_key,
+			array(
+				'type'      => 'category',
+				'slug'      => $term->slug,
+				'term_id'   => $term->term_id,
+				'term_name' => $term->name,
+			)
+		);
 	}
 
 	/**
+	 * Handle the "category deleted" event.
+	 *
+	 * @param int      $term_id      Term ID.
+	 * @param int      $tt_id        Term taxonomy ID.
 	 * @param \WP_Term $deleted_term The now-deleted term object.
 	 */
 	public function on_category_deleted( int $term_id, int $tt_id, \WP_Term $deleted_term ): void {
@@ -216,14 +274,22 @@ class Webhooks {
 			return;
 		}
 
-		$this->dispatch( 'category_deleted', [
-			'type'      => 'category',
-			'slug'      => $deleted_term->slug,
-			'term_id'   => $term_id,
-			'term_name' => $deleted_term->name,
-		] );
+		$this->dispatch(
+			'category_deleted',
+			array(
+				'type'      => 'category',
+				'slug'      => $deleted_term->slug,
+				'term_id'   => $term_id,
+				'term_name' => $deleted_term->name,
+			)
+		);
 	}
 
+	/**
+	 * Handle the "author changed" event.
+	 *
+	 * @param int $user_id User ID.
+	 */
 	public function on_author_changed( int $user_id ): void {
 		if ( count_user_posts( $user_id, 'post' ) < 1 ) {
 			return;
@@ -234,13 +300,22 @@ class Webhooks {
 			return;
 		}
 
-		$this->dispatch( 'author_updated', [
-			'type'    => 'author',
-			'slug'    => $slug,
-			'user_id' => $user_id,
-		] );
+		$this->dispatch(
+			'author_updated',
+			array(
+				'type'    => 'author',
+				'slug'    => $slug,
+				'user_id' => $user_id,
+			)
+		);
 	}
 
+	/**
+	 * Handle the "comment posted" event.
+	 *
+	 * @param int         $comment_id Comment ID.
+	 * @param \WP_Comment $comment    Comment.
+	 */
 	public function on_comment_posted( int $comment_id, \WP_Comment $comment ): void {
 		if ( '1' !== (string) $comment->comment_approved ) {
 			return;
@@ -251,19 +326,36 @@ class Webhooks {
 			return;
 		}
 
-		$this->dispatch( 'comment_posted', [
-			'type'       => 'comment',
-			'slug'       => $post->post_name,
-			'comment_id' => $comment_id,
-			'post_id'    => $post->ID,
-		] );
+		$this->dispatch(
+			'comment_posted',
+			array(
+				'type'       => 'comment',
+				'slug'       => $post->post_name,
+				'comment_id' => $comment_id,
+				'post_id'    => $post->ID,
+			)
+		);
 	}
 
+	/**
+	 * Handle the "settings changed" event.
+	 */
 	public function on_settings_changed(): void {
-		$this->dispatch( 'settings_updated', [
-			'type' => 'settings',
-			'slug' => 'settings',
-		] );
+		// Saving one settings tab can change several options at once; notify
+		// the frontend only once per request.
+		static $sent = false;
+		if ( $sent ) {
+			return;
+		}
+		$sent = true;
+
+		$this->dispatch(
+			'settings_updated',
+			array(
+				'type' => 'settings',
+				'slug' => 'settings',
+			)
+		);
 	}
 
 	// -------------------------------------------------------------------------
@@ -273,11 +365,12 @@ class Webhooks {
 	/**
 	 * Fire every enabled webhook attached to $trigger_key.
 	 *
-	 * @param array<string, mixed> $context
+	 * @param string $trigger_key Trigger key, e.g. "post_published".
+	 * @param array  $context     Template tag values for this event.
 	 */
 	private function dispatch( string $trigger_key, array $context ): void {
 		foreach ( $this->get_all() as $webhook ) {
-			if ( empty( $webhook['enabled'] ) || ! in_array( $trigger_key, $webhook['triggers'] ?? [], true ) ) {
+			if ( empty( $webhook['enabled'] ) || ! in_array( $trigger_key, $webhook['triggers'] ?? array(), true ) ) {
 				continue;
 			}
 
@@ -285,6 +378,13 @@ class Webhooks {
 		}
 	}
 
+	/**
+	 * Fire.
+	 *
+	 * @param array  $webhook     Webhook record.
+	 * @param string $trigger_key Trigger key, e.g. "post_published".
+	 * @param array  $context     Template tag values for this event.
+	 */
 	private function fire( array $webhook, string $trigger_key, array $context ): void {
 		$rendered = $this->render_template( $webhook['payload'], $context );
 
@@ -305,20 +405,29 @@ class Webhooks {
 	 * regardless of trigger — this is the extension point a future webhook
 	 * target (e.g. a Slack notification) would call directly.
 	 *
-	 * @param array<string, mixed> $args wp_remote_post() overrides, e.g. for a blocking test call.
+	 * @param string $url                Destination URL.
+	 * @param string $secret             Plain-text bearer secret.
+	 * @param string $rendered_json_body Rendered JSON request body.
+	 * @param array  $args               wp_remote_post() argument overrides.
 	 * @return array|\WP_Error
 	 */
-	private function send_webhook( string $url, string $secret, string $rendered_json_body, array $args = [] ) {
-		return wp_remote_post( $url, array_merge( [
-			'blocking'  => false,
-			'timeout'   => 3,
-			'sslverify' => apply_filters( 'kjmhcg_webhook_sslverify', true, $url ),
-			'headers'   => [
-				'Content-Type'  => 'application/json',
-				'Authorization' => 'Bearer ' . $secret,
-			],
-			'body'      => $rendered_json_body,
-		], $args ) );
+	private function send_webhook( string $url, string $secret, string $rendered_json_body, array $args = array() ) {
+		return wp_remote_post(
+			$url,
+			array_merge(
+				array(
+					'blocking'  => false,
+					'timeout'   => 3,
+					'sslverify' => apply_filters( 'kjmhcg_webhook_sslverify', true, $url ),
+					'headers'   => array(
+						'Content-Type'  => 'application/json',
+						'Authorization' => 'Bearer ' . $secret,
+					),
+					'body'      => $rendered_json_body,
+				),
+				$args
+			)
+		);
 	}
 
 	/**
@@ -328,12 +437,13 @@ class Webhooks {
 	 * `"slug":"{{slug}}"` — this avoids broken JSON when a value contains a
 	 * quote or other special character.
 	 *
-	 * @param array<string, mixed> $context
+	 * @param string $template Payload template containing {{tag}} placeholders.
+	 * @param array  $context  Template tag values for this event.
 	 * @return string|\WP_Error Rendered JSON string, or WP_Error if invalid.
 	 */
 	public function render_template( string $template, array $context ) {
-		$search  = [];
-		$replace = [];
+		$search  = array();
+		$replace = array();
 
 		foreach ( $context as $key => $value ) {
 			$search[]  = '{{' . $key . '}}';
@@ -357,48 +467,73 @@ class Webhooks {
 	 * Dummy sample context for a given trigger, used to validate a template
 	 * at save time and to power the "Send Test Webhook" button.
 	 *
+	 * @param string $trigger_key Trigger key, e.g. "post_published".
 	 * @return array<string, mixed>
 	 */
 	private function sample_context( string $trigger_key ): array {
 		if ( str_starts_with( $trigger_key, 'category_' ) ) {
-			return [ 'type' => 'category', 'slug' => 'sample-category', 'term_id' => 1, 'term_name' => 'Sample Category' ];
+			return array(
+				'type'      => 'category',
+				'slug'      => 'sample-category',
+				'term_id'   => 1,
+				'term_name' => 'Sample Category',
+			);
 		}
 
 		if ( 'author_updated' === $trigger_key ) {
-			return [ 'type' => 'author', 'slug' => 'sample-author', 'user_id' => 1 ];
+			return array(
+				'type'    => 'author',
+				'slug'    => 'sample-author',
+				'user_id' => 1,
+			);
 		}
 
 		if ( 'comment_posted' === $trigger_key ) {
-			return [ 'type' => 'comment', 'slug' => 'sample-post', 'comment_id' => 1, 'post_id' => 1 ];
+			return array(
+				'type'       => 'comment',
+				'slug'       => 'sample-post',
+				'comment_id' => 1,
+				'post_id'    => 1,
+			);
 		}
 
 		if ( 'settings_updated' === $trigger_key ) {
-			return [ 'type' => 'settings', 'slug' => 'settings' ];
+			return array(
+				'type' => 'settings',
+				'slug' => 'settings',
+			);
 		}
 
 		// Any {post_type}_published / _updated / _trashed trigger.
 		$type = (string) preg_replace( '/_(published|updated|trashed)$/', '', $trigger_key );
 
-		return [
+		return array(
 			'type'        => $type,
 			'slug'        => 'sample-' . $type,
 			'post_id'     => 1,
 			'post_title'  => 'Sample ' . ucfirst( $type ),
 			'post_url'    => home_url( '/sample-' . $type . '/' ),
 			'post_status' => 'publish',
-		];
+		);
 	}
 
+	/**
+	 * Record last attempt.
+	 *
+	 * @param string    $id          Webhook ID.
+	 * @param string    $trigger_key Trigger key, e.g. "post_published".
+	 * @param bool|null $ok          Delivery result, or null when unknown.
+	 */
 	private function record_last_attempt( string $id, string $trigger_key, ?bool $ok ): void {
 		$webhooks = $this->get_all();
 
 		foreach ( $webhooks as &$webhook ) {
 			if ( $webhook['id'] === $id ) {
-				$webhook['last_attempt'] = [
+				$webhook['last_attempt'] = array(
 					'time'    => current_time( 'mysql' ),
 					'trigger' => $trigger_key,
 					'ok'      => $ok,
-				];
+				);
 				break;
 			}
 		}
@@ -412,12 +547,14 @@ class Webhooks {
 	// -------------------------------------------------------------------------
 
 	/**
+	 * Get all.
+	 *
 	 * @return array<int, array<string, mixed>>
 	 */
 	public function get_all(): array {
-		$webhooks = get_option( self::OPTION_KEY, [] );
+		$webhooks = get_option( self::OPTION_KEY, array() );
 		if ( ! is_array( $webhooks ) ) {
-			return [];
+			return array();
 		}
 
 		// Older versions stored IDs with mixed case (from wp_generate_password()),
@@ -435,6 +572,9 @@ class Webhooks {
 	}
 
 	/**
+	 * Get.
+	 *
+	 * @param string $id Webhook ID.
 	 * @return array<string, mixed>|null
 	 */
 	public function get( string $id ): ?array {
@@ -452,7 +592,7 @@ class Webhooks {
 	 * secret rather than blanking it — the field is never pre-filled with
 	 * the real value in the admin UI, so "empty" means "unchanged" here.
 	 *
-	 * @param array<string, mixed> $data
+	 * @param array $data Raw input data.
 	 * @return array<string, mixed>|\WP_Error
 	 */
 	public function save( array $data ) {
@@ -461,10 +601,12 @@ class Webhooks {
 			return new \WP_Error( 'kjmhcg_missing_name', __( 'Webhook name is required.', 'kjm-headless-cms-gateway' ) );
 		}
 
-		$triggers = array_values( array_intersect(
-			array_map( 'sanitize_key', (array) ( $data['triggers'] ?? [] ) ),
-			array_keys( $this->get_triggers() )
-		) );
+		$triggers = array_values(
+			array_intersect(
+				array_map( 'sanitize_key', (array) ( $data['triggers'] ?? array() ) ),
+				array_keys( $this->get_triggers() )
+			)
+		);
 		if ( empty( $triggers ) ) {
 			return new \WP_Error( 'kjmhcg_missing_triggers', __( 'Select at least one trigger.', 'kjm-headless-cms-gateway' ) );
 		}
@@ -496,7 +638,7 @@ class Webhooks {
 		$existing = $id ? $this->get( $id ) : null;
 		$secret   = trim( (string) ( $data['secret'] ?? '' ) );
 
-		$record = [
+		$record = array(
 			'id'           => $existing ? $existing['id'] : sanitize_key( 'whk_' . wp_generate_password( 12, false, false ) ),
 			'name'         => $name,
 			'triggers'     => $triggers,
@@ -505,7 +647,7 @@ class Webhooks {
 			'payload'      => $payload,
 			'enabled'      => ! empty( $data['enabled'] ),
 			'last_attempt' => $existing['last_attempt'] ?? null,
-		];
+		);
 
 		$webhooks = $this->get_all();
 		$updated  = false;
@@ -540,17 +682,17 @@ class Webhooks {
 	 * encrypted) secret; a new id starts with no secret, same as the
 	 * previous import behavior.
 	 *
-	 * @param array<int, mixed> $raw Decoded 'kjmhcg_webhooks' from the uploaded JSON.
+	 * @param array $raw Raw.
 	 * @return array<int, array<string, mixed>>
 	 */
 	public function sanitize_import( array $raw ): array {
-		$existing_by_id = [];
+		$existing_by_id = array();
 		foreach ( $this->get_all() as $webhook ) {
 			$existing_by_id[ $webhook['id'] ] = $webhook;
 		}
 
 		$known_triggers = array_keys( $this->get_triggers() );
-		$sanitized      = [];
+		$sanitized      = array();
 
 		foreach ( $raw as $webhook ) {
 			if ( ! is_array( $webhook ) ) {
@@ -562,10 +704,12 @@ class Webhooks {
 				continue;
 			}
 
-			$triggers = array_values( array_intersect(
-				array_map( 'sanitize_key', (array) ( $webhook['triggers'] ?? [] ) ),
-				$known_triggers
-			) );
+			$triggers = array_values(
+				array_intersect(
+					array_map( 'sanitize_key', (array) ( $webhook['triggers'] ?? array() ) ),
+					$known_triggers
+				)
+			);
 			if ( empty( $triggers ) ) {
 				continue;
 			}
@@ -596,7 +740,7 @@ class Webhooks {
 				$id = sanitize_key( 'whk_' . wp_generate_password( 12, false, false ) );
 			}
 
-			$sanitized[] = [
+			$sanitized[] = array(
 				'id'           => $id,
 				'name'         => $name,
 				'triggers'     => $triggers,
@@ -605,17 +749,24 @@ class Webhooks {
 				'payload'      => $payload,
 				'enabled'      => ! empty( $webhook['enabled'] ),
 				'last_attempt' => $existing_by_id[ $id ]['last_attempt'] ?? null,
-			];
+			);
 		}
 
 		return $sanitized;
 	}
 
+	/**
+	 * Delete.
+	 *
+	 * @param string $id Webhook ID.
+	 */
 	public function delete( string $id ): bool {
-		$webhooks = array_values( array_filter(
-			$this->get_all(),
-			fn( array $webhook ): bool => $webhook['id'] !== $id
-		) );
+		$webhooks = array_values(
+			array_filter(
+				$this->get_all(),
+				fn( array $webhook ): bool => $webhook['id'] !== $id
+			)
+		);
 
 		return update_option( self::OPTION_KEY, $webhooks, false );
 	}
@@ -624,7 +775,7 @@ class Webhooks {
 	 * Strip the secret from a record before it's sent to the browser,
 	 * replacing it with a boolean so the UI can still show "secret is set".
 	 *
-	 * @param array<string, mixed> $webhook
+	 * @param array $webhook Webhook record.
 	 * @return array<string, mixed>
 	 */
 	private function redact( array $webhook ): array {
@@ -638,6 +789,8 @@ class Webhooks {
 	 * characters. Deliberately not sanitize_text_field(), which collapses
 	 * internal whitespace and could corrupt a secret compared via
 	 * timingSafeEqual on the receiving end.
+	 *
+	 * @param string $value Option value.
 	 */
 	private function sanitize_secret( string $value ): string {
 		return trim( (string) preg_replace( '/[\x00-\x1F\x7F]/', '', $value ) );
@@ -650,6 +803,8 @@ class Webhooks {
 	 * WordPress's own AUTH_KEY/AUTH_SALT (wp_salt()), which every install
 	 * already has and treats as sensitive — no new secret to manage.
 	 * Falls back to plaintext storage if the openssl extension is missing.
+	 *
+	 * @param string $plain Plain-text value to encrypt.
 	 */
 	private function encrypt_secret( string $plain ): string {
 		if ( '' === $plain || ! function_exists( 'openssl_encrypt' ) ) {
@@ -671,6 +826,8 @@ class Webhooks {
 	 * as legacy plaintext (secrets saved before encryption-at-rest existed),
 	 * so existing sites keep working without a migration step — they're
 	 * transparently re-encrypted the next time that webhook is saved.
+	 *
+	 * @param string $stored Stored (encrypted) value.
 	 */
 	private function decrypt_secret( string $stored ): string {
 		if ( '' === $stored || ! str_starts_with( $stored, 'enc:' ) ) {
@@ -706,6 +863,9 @@ class Webhooks {
 	// AJAX handlers
 	// -------------------------------------------------------------------------
 
+	/**
+	 * AJAX handler: save.
+	 */
 	public function ajax_save(): void {
 		check_ajax_referer( 'kjmhcg_webhooks_nonce', 'nonce' );
 
@@ -714,15 +874,17 @@ class Webhooks {
 		}
 
 		$data   = wp_unslash( $_POST ); // phpcs:ignore WordPress.Security.NonceVerification.Missing
-		$result = $this->save( [
-			'id'       => $data['id'] ?? '',
-			'name'     => $data['name'] ?? '',
-			'triggers' => $data['triggers'] ?? [],
-			'url'      => $data['url'] ?? '',
-			'secret'   => $data['secret'] ?? '',
-			'payload'  => $data['payload'] ?? '',
-			'enabled'  => ! empty( $data['enabled'] ),
-		] );
+		$result = $this->save(
+			array(
+				'id'       => $data['id'] ?? '',
+				'name'     => $data['name'] ?? '',
+				'triggers' => $data['triggers'] ?? array(),
+				'url'      => $data['url'] ?? '',
+				'secret'   => $data['secret'] ?? '',
+				'payload'  => $data['payload'] ?? '',
+				'enabled'  => ! empty( $data['enabled'] ),
+			)
+		);
 
 		if ( is_wp_error( $result ) ) {
 			wp_send_json_error( $result->get_error_message() );
@@ -731,6 +893,9 @@ class Webhooks {
 		wp_send_json_success( $this->redact( $result ) );
 	}
 
+	/**
+	 * AJAX handler: delete.
+	 */
 	public function ajax_delete(): void {
 		check_ajax_referer( 'kjmhcg_webhooks_nonce', 'nonce' );
 
@@ -746,6 +911,9 @@ class Webhooks {
 		wp_send_json_success();
 	}
 
+	/**
+	 * AJAX handler: get.
+	 */
 	public function ajax_get(): void {
 		check_ajax_referer( 'kjmhcg_webhooks_nonce', 'nonce' );
 
@@ -763,6 +931,9 @@ class Webhooks {
 		wp_send_json_success( $this->redact( $webhook ) );
 	}
 
+	/**
+	 * AJAX handler: test.
+	 */
 	public function ajax_test(): void {
 		check_ajax_referer( 'kjmhcg_webhooks_nonce', 'nonce' );
 
@@ -793,10 +964,15 @@ class Webhooks {
 			wp_send_json_error( $rendered->get_error_message() );
 		}
 
-		$response = $this->send_webhook( $webhook['url'], $this->decrypt_secret( $webhook['secret'] ), $rendered, [
-			'blocking' => true,
-			'timeout'  => 8,
-		] );
+		$response = $this->send_webhook(
+			$webhook['url'],
+			$this->decrypt_secret( $webhook['secret'] ),
+			$rendered,
+			array(
+				'blocking' => true,
+				'timeout'  => 8,
+			)
+		);
 
 		if ( is_wp_error( $response ) ) {
 			$this->record_last_attempt( $id, $trigger_key, false );
@@ -809,20 +985,27 @@ class Webhooks {
 		$this->record_last_attempt( $id, $trigger_key, $ok );
 
 		if ( $ok ) {
-			wp_send_json_success( [
-				/* translators: %d: HTTP status code */
-				'detail' => sprintf( __( 'HTTP %d', 'kjm-headless-cms-gateway' ), $code ),
-			] );
+			wp_send_json_success(
+				array(
+					/* translators: %d: HTTP status code */
+					'detail' => sprintf( __( 'HTTP %d', 'kjm-headless-cms-gateway' ), $code ),
+				)
+			);
 		}
 
-		wp_send_json_error( sprintf(
+		wp_send_json_error(
+			sprintf(
 			/* translators: 1: HTTP status code, 2: response body */
-			__( 'HTTP %1$d: %2$s', 'kjm-headless-cms-gateway' ),
-			$code,
-			wp_remote_retrieve_body( $response )
-		) );
+				__( 'HTTP %1$d: %2$s', 'kjm-headless-cms-gateway' ),
+				$code,
+				wp_remote_retrieve_body( $response )
+			)
+		);
 	}
 
+	/**
+	 * AJAX handler: generate secret.
+	 */
 	public function ajax_generate_secret(): void {
 		check_ajax_referer( 'kjmhcg_webhooks_nonce', 'nonce' );
 
@@ -830,6 +1013,6 @@ class Webhooks {
 			wp_send_json_error( __( 'Permission denied.', 'kjm-headless-cms-gateway' ) );
 		}
 
-		wp_send_json_success( [ 'secret' => wp_generate_password( 32, false ) ] );
+		wp_send_json_success( array( 'secret' => wp_generate_password( 32, false ) ) );
 	}
 }
